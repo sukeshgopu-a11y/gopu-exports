@@ -12,6 +12,7 @@ const nextConfig: NextConfig = {
     return { beforeFiles: [
       '/admin/:path*', '/api/admin/:path*', '/auth/admin/:path*', '/crm-static/:path*',
       '/brand/gopu-exports-logo-2026.png',
+      '/brand/gopu-exports-crm-2026.png',
     ].map(source => ({ source, destination: `${parsed.origin}${source}` })) };
   },
   turbopack: {
@@ -22,7 +23,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/resources/inquiry-procurement-support", destination: "/resources/export-enquiry-support", permanent: true },
       {
-        source: "/:path((?!admin(?:/|$)|api/admin(?:/|$)|auth/admin(?:/|$)|crm-static(?:/|$)|brand/gopu-exports-logo-2026.png$).*)",
+        source: "/:path((?!admin(?:/|$)|api/admin(?:/|$)|auth/admin(?:/|$)|crm-static(?:/|$)|brand/gopu-exports-(?:logo|crm)-2026.png$).*)",
         has: [{ type: "host", value: "www.gopuexports.com" }],
         destination: "https://gopuexports.com/:path*",
         permanent: true,
