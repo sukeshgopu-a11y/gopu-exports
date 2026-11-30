@@ -1,9 +1,29 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { getVercelOidcToken } from "@vercel/oidc";
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const crmOrigin = process.env.GOPU_CRM_ORIGIN;
+  const crmRoute = /^\/(admin|api\/admin|auth\/admin|crm-static)(\/|$)/.test(pathname) || pathname === '/brand/gopu-exports-logo-2026.png';
+  if (crmOrigin && crmRoute) {
+    const destination = new URL(crmOrigin);
+    if (destination.protocol !== 'https:' || !destination.hostname.endsWith('.vercel.app') || destination.username || destination.password || destination.pathname !== '/' || destination.search || destination.hash) {
+      return new NextResponse('CRM routing unavailable', { status: 503 });
+    }
+    const upstreamHeaders = new Headers(request.headers);
+    upstreamHeaders.delete('x-vercel-trusted-oidc-idp-token');
+    if (process.env.VERCEL_ENV === 'preview' || process.env.VERCEL_ENV === 'production') {
+      const token = await getVercelOidcToken();
+      if (!token) return new NextResponse('CRM routing unavailable', { status: 503 });
+      upstreamHeaders.set('x-vercel-trusted-oidc-idp-token', token);
+    }
+    destination.pathname = pathname;
+    destination.search = request.nextUrl.search;
+    return NextResponse.rewrite(destination, { request: { headers: upstreamHeaders } });
+  }
+  if (crmRoute && pathname !== '/admin/login') return NextResponse.next();
   let response = NextResponse.next({ request });
 
   if (pathname === "/dashboard/login") {
@@ -56,5 +76,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/admin/login"],
+  matcher: ["/dashboard/:path*", "/admin/:path*", "/api/admin/:path*", "/auth/admin/:path*", "/crm-static/:path*", "/brand/gopu-exports-logo-2026.png"],
 };

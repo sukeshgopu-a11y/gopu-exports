@@ -7,7 +7,9 @@ if (dsn) {
     dsn,
     enabled: true,
     environment: process.env.VERCEL_ENV || process.env.NODE_ENV,
-    sendDefaultPii: false,
+    dataCollection: { userInfo: false, cookies: false, httpHeaders: false, httpBodies: [], urlQueryParams: false,
+      graphQL: { document: false, variables: false }, genAI: { inputs: false, outputs: false }, mcp: { inputs: false, outputs: false },
+      databaseQueryData: false, queues: false, stackFrameVariables: false, frameContextLines: 0 },
     tracesSampleRate: Number(process.env.SENTRY_TRACES_SAMPLE_RATE ?? "0.05"),
   });
 }

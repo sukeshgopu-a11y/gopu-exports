@@ -1,7 +1,19 @@
 import type { NextConfig } from "next";
-import { withSentryConfig } from "@sentry/nextjs";
+import { withSentryConfig } from "@sentry/nextjs/config";
 
 const nextConfig: NextConfig = {
+  async rewrites() {
+    const origin = process.env.GOPU_CRM_ORIGIN;
+    if (!origin) return [];
+    const parsed = new URL(origin);
+    if (parsed.protocol !== 'https:' || !parsed.hostname.endsWith('.vercel.app') || parsed.username || parsed.password || parsed.pathname !== '/' || parsed.search || parsed.hash) {
+      throw new Error('GOPU_CRM_ORIGIN must be an exact HTTPS Vercel deployment origin');
+    }
+    return { beforeFiles: [
+      '/admin/:path*', '/api/admin/:path*', '/auth/admin/:path*', '/crm-static/:path*',
+      '/brand/gopu-exports-logo-2026.png',
+    ].map(source => ({ source, destination: `${parsed.origin}${source}` })) };
+  },
   turbopack: {
     root: process.cwd(),
   },
@@ -10,7 +22,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/resources/inquiry-procurement-support", destination: "/resources/export-enquiry-support", permanent: true },
       {
-        source: "/:path*",
+        source: "/:path((?!admin(?:/|$)|api/admin(?:/|$)|auth/admin(?:/|$)|crm-static(?:/|$)|brand/gopu-exports-logo-2026.png$).*)",
         has: [{ type: "host", value: "www.gopuexports.com" }],
         destination: "https://gopuexports.com/:path*",
         permanent: true,
@@ -123,6 +135,6 @@ export default sentryEnabled
       release: {
         create: Boolean(process.env.SENTRY_AUTH_TOKEN),
       },
-      disableLogger: true,
+      bundleSizeOptimizations: { excludeDebugStatements: true },
     })
   : nextConfig;

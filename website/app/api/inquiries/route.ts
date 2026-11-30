@@ -7,6 +7,7 @@ import { updateLeadEmailStatus } from "@/lib/leadStatus";
 import { buildSourceUrl, buildTimestamp, normalizeLeadPhone, prepareLeadRequest, rejectSpam, stringField, validateEmail } from "@/lib/leadValidation";
 import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "crypto";
+import { syncEnquiryToCrm } from "@/lib/crmEnquiry";
 
 export const dynamic = "force-dynamic";
 
@@ -129,6 +130,17 @@ export async function POST(req: NextRequest) {
     customer_auto_reply_error: initialEmailError,
   };
 
+  let crm: Awaited<ReturnType<typeof syncEnquiryToCrm>>;
+  try {
+    crm = await syncEnquiryToCrm({
+      kind: "inquiry", reference, name, company, email, phone, country, product: productName, quantity, incoterm,
+      frequency: stringField(body, "frequency"), message: buyerMessage, sourceUrl, submittedAt: timestamp,
+    });
+  } catch (error) {
+    console.error("CRM enquiry sync failed", { reference, error: error instanceof Error ? error.message : "Unknown error" });
+    return NextResponse.json({ error: "The enquiry service is temporarily unavailable. Please try again." }, { status: 503 });
+  }
+
   const { error } = await supabase
     .from("inquiries")
     .insert({
@@ -174,5 +186,5 @@ export async function POST(req: NextRequest) {
   });
   await updateLeadEmailStatus("inquiries", leadId, delivery, deliveryToken);
 
-  return NextResponse.json({ success: true, reference }, { status: 201 });
+  return NextResponse.json({ success: true, reference, crmReference: crm.ref }, { status: 201 });
 }
