@@ -6,7 +6,7 @@ import { getVercelOidcToken } from "@vercel/oidc";
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const crmOrigin = process.env.GOPU_CRM_ORIGIN;
-  const crmRoute = /^\/(admin|api\/admin|auth\/admin|crm-static)(\/|$)/.test(pathname) || pathname === '/brand/gopu-exports-logo-2026.png';
+  const crmRoute = /^\/(admin|api\/admin|auth\/admin|crm-static)(\/|$)/.test(pathname) || pathname === '/brand/gopu-exports-logo-2026.png' || pathname === '/brand/gopu-exports-crm-2026.png';
   if (crmOrigin && crmRoute) {
     const destination = new URL(crmOrigin);
     if (destination.protocol !== 'https:' || !destination.hostname.endsWith('.vercel.app') || destination.username || destination.password || destination.pathname !== '/' || destination.search || destination.hash) {
@@ -76,5 +76,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/admin/:path*", "/api/admin/:path*", "/auth/admin/:path*", "/crm-static/:path*", "/brand/gopu-exports-logo-2026.png"],
+  matcher: ["/dashboard/:path*", "/admin/:path*", "/api/admin/:path*", "/auth/admin/:path*", "/crm-static/:path*", "/brand/gopu-exports-logo-2026.png", "/brand/gopu-exports-crm-2026.png"],
 };
