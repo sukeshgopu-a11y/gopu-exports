@@ -23,7 +23,9 @@ const nextConfig: NextConfig = {
     return [
       { source: "/resources/inquiry-procurement-support", destination: "/resources/export-enquiry-support", permanent: true },
       {
-        source: "/:path((?!admin(?:/|$)|api/admin(?:/|$)|auth/admin(?:/|$)|crm-static(?:/|$)|brand/gopu-exports-(?:logo|crm)-2026.png$).*)",
+        // Browser CSP reports must stay on their document's origin. Redirecting
+        // www reports to the apex prevents delivery from the permanent CRM URL.
+        source: "/:path((?!admin(?:/|$)|api/admin(?:/|$)|api/csp-report$|auth/admin(?:/|$)|crm-static(?:/|$)|brand/gopu-exports-(?:logo|crm)-2026.png$).*)",
         has: [{ type: "host", value: "www.gopuexports.com" }],
         destination: "https://gopuexports.com/:path*",
         permanent: true,
