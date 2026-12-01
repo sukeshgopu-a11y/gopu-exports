@@ -90,9 +90,13 @@ const nextConfig: NextConfig = {
 
     return [
       {
+        // Rewritten CRM responses provide their own per-request nonce policy.
+        source: "/((?!admin(?:/|$)|api/admin(?:/|$)|auth/admin(?:/|$)|crm-static(?:/|$)).*)",
+        headers: [{ key: "Content-Security-Policy-Report-Only", value: contentSecurityPolicy }],
+      },
+      {
         source: "/:path*",
         headers: [
-          { key: "Content-Security-Policy-Report-Only", value: contentSecurityPolicy },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
