@@ -305,6 +305,7 @@ export default function ContactPageClient({ initialProduct = "", catalogue = fal
           <p className="text-sm font-bold uppercase tracking-widest text-[#9EE7EF]">International buyer enquiries</p>
           <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-5xl">Request an Export Quote</h1>
           <p className="mt-4 max-w-3xl text-base leading-7 text-slate-200">Buying Indian spices, rice or agricultural products? Send your company details, product, quantity and destination. Our export team will confirm availability and quotation requirements.</p>
+          <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-300">We supply our export products to business buyers. We do not provide local pickup, courier or transport services for other people’s goods.</p>
         </div>
       </section>
 
@@ -369,7 +370,7 @@ export default function ContactPageClient({ initialProduct = "", catalogue = fal
             ) : (
               <form onSubmit={handleSubmit} className="space-y-5 bg-[#F8FAFC] p-5 sm:p-6">
                 <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-900">
-                  Fill all required buyer fields so our team can respond with correct product, packing, destination, and shipment assumptions. For urgent requirements, call <a href={COMPANY.phoneHref} className="font-black underline">{COMPANY.phone}</a>.
+                  Fill all required buyer fields so our team can respond with correct product, packing, destination, and shipment assumptions. For urgent export enquiries, call <a href={COMPANY.phoneHref} className="font-black underline">{COMPANY.phone}</a>.
                 </div>
 
                 <FormSection title="Step 1 - Buyer" note="Who should our export team contact?">
@@ -537,7 +538,7 @@ export default function ContactPageClient({ initialProduct = "", catalogue = fal
                   <div role="alert" className="mt-4 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
                     {error}
                     <div className="mt-2 font-semibold">
-                      Urgent support: <a href={COMPANY.phoneHref} className="underline">{COMPANY.phone}</a>
+                      Urgent export enquiries: <a href={COMPANY.phoneHref} className="underline">{COMPANY.phone}</a>
                     </div>
                   </div>
                 )}
@@ -579,7 +580,7 @@ export default function ContactPageClient({ initialProduct = "", catalogue = fal
                   Thank you, {form.name}. Your enquiry has been saved and our team will review it.
                 </p>
                 <div className="mt-4 rounded-2xl bg-[#FFF7ED] px-4 py-3 text-sm text-[#9A3412]">
-                  Urgent requirement? Call <a href={COMPANY.phoneHref} className="font-black underline">{COMPANY.phone}</a>.
+                  Urgent export enquiry? Call <a href={COMPANY.phoneHref} className="font-black underline">{COMPANY.phone}</a>.
                 </div>
                 <button
                   onClick={() => { setSubmitted(false); setReference(""); setForm(EMPTY_FORM); setFieldErrors({}); setTurnstileToken(""); setTurnstileResetKey((key) => key + 1); }}
