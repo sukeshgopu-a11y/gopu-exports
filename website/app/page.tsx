@@ -7,7 +7,7 @@ import { serializeJsonLd } from "@/lib/jsonLd";
 import { publicMetadata, SITE_URL } from "@/lib/seo";
 
 export const revalidate = 300;
-export const metadata = { ...publicMetadata("Indian Agricultural & Spice Exporter", "Import Indian spices, rice, pulses and agricultural products from GOPU Exports, Hyderabad. Discuss product specifications, export packing and bulk quotations.", "/"), title: { absolute: "GOPU Exports | Indian Agricultural & Spice Exporter" } };
+export const metadata = publicMetadata("Indian Rice & Spice Exporter", "Source Indian rice, whole spices and spice powders for international wholesale. Share your grade, pack size, quantity and destination for an export quote.", "/");
 
 const categories = [
   { title: "Whole spices", copy: "Chilli, turmeric, cumin and other whole spices.", links: [["Explore whole spices", "/export/spice-exporters-from-india"]] },
@@ -42,10 +42,10 @@ export default async function HomePage() {
       <div className="relative mx-auto grid max-w-[1280px] items-center gap-10 px-6 py-14 sm:px-8 sm:py-20 lg:grid-cols-[1.5fr_0.8fr]">
         <div>
           <p className="text-xs font-bold tracking-[0.2em] text-[#9EE7EF]">INDIA, DELIVERED GLOBALLY.</p>
-          <h1 className="mt-5 max-w-3xl text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl lg:text-[56px]">Indian Agricultural &amp; Spice Exporter</h1>
-          <p className="mt-6 max-w-2xl text-base leading-7 text-slate-200 sm:text-lg">Indian spices, rice and agricultural products for importers, distributors and food businesses. Work with our Hyderabad team on specifications, packing and export quotations.</p>
+          <h1 className="mt-5 max-w-3xl text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl lg:text-[56px]">Indian Rice, Spices &amp; Agricultural Exports</h1>
+          <p className="mt-6 max-w-2xl text-base leading-7 text-slate-200 sm:text-lg">Indian spices, rice and agricultural products for importers, distributors and food businesses. Our Hyderabad export desk reviews product specifications, bulk packing and destination requirements before quoting.</p>
           <div className="mt-7 flex flex-wrap gap-3"><Link href="/contact" className={primary}>Request an export quote <ArrowRight size={16} /></Link><Link href="/products" className="rounded-lg border border-white/50 px-6 py-3.5 text-sm font-bold hover:bg-white/10">Explore the catalogue</Link></div>
-          <p className="mt-6 text-sm text-slate-300">Based in Hyderabad, India <span aria-hidden="true">·</span> B2B export enquiries</p>
+          <p className="mt-6 text-sm text-slate-300">Hyderabad export desk <span aria-hidden="true">·</span> Wholesale product enquiries only</p>
         </div>
         <aside className="rounded-2xl border border-white/20 bg-[#071624]/85 p-6 sm:p-7">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#9EE7EF]">Your buying brief</p>

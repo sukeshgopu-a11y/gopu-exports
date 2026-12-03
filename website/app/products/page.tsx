@@ -18,6 +18,10 @@ export const metadata = publicMetadata(
 export default async function ProductsPage() {
   const products = await getPublicProducts();
   const categories = Array.from(new Set(products.map((product) => product.category).filter(Boolean)));
+  // Only serialize card/search fields; full product specifications stay on detail pages.
+  const cardProducts = products.map(({ _id, slug, title, tagline, category, image, description, origin, moq, lead, hs, featured }) => ({
+    _id, slug, title, tagline, category, image, description, origin, moq, lead, hs, featured,
+  }));
   return (
     <main className="min-h-screen bg-[#F5F7FA]">
 
@@ -39,7 +43,7 @@ export default async function ProductsPage() {
 
       {/* ── GRID WITH FILTERS ────────────────────────────────── */}
       <section id="catalogue" className="mx-auto max-w-[1280px] px-6 py-8 sm:px-8">
-        <ProductsGrid initialProducts={products} />
+        <ProductsGrid initialProducts={cardProducts} />
       </section>
 
       <section className="mx-auto max-w-[1450px] px-6 pb-14 sm:px-8">

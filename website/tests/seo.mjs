@@ -36,7 +36,7 @@ const featuredPriority = homePage.match(/const priority = \[([^\]]+)\]/)?.[1] ??
 assert.match(featuredPriority, /"basmati-1121-rice"/, "Homepage featured products should include 1121 Basmati Rice");
 assert.doesNotMatch(featuredPriority, /"basmati-rice"/, "Homepage should not substitute generic Basmati Rice for the priority 1121 product");
 const sitemapSource = fs.readFileSync("app/sitemap.ts", "utf8");
-assert.match(sitemapSource, /"": "2026-11-14"/, "Homepage sitemap lastModified should reflect the 14 Nov 2026 homepage update");
+assert.match(sitemapSource, /"": BUYER_INTENT_REVISED/, "Homepage sitemap date must reflect the buyer-intent revision");
 const productsPageSource = fs.readFileSync("app/products/page.tsx", "utf8");
 const productsGridSource = fs.readFileSync("components/ProductsGrid.tsx", "utf8");
 assert.ok(productsPageSource.includes("ProductsGrid"), "Product catalogue page should render the product grid");
@@ -44,7 +44,7 @@ assert.ok(productsGridSource.includes("formatCommercialMoq(product)"), "Product 
 assert.ok(sitemapSource.includes('"/products": "2026-11-22"'), "Product catalogue sitemap lastModified should reflect the 22 Nov 2026 MOQ card update");
 assert.match(sitemapSource, /const PRODUCT_TEMPLATE_REVISED = "2026-11-22"/, "Product sitemap lastModified should reflect the 22 Nov 2026 MOQ wording correction");
 assert.match(sitemapSource, /const CATEGORY_TEMPLATE_REVISED = "2026-11-22"/, "Product-category sitemap lastModified should reflect the 22 Nov 2026 MOQ wording correction");
-assert.match(sitemapSource, /lastModified: page\.productCategory\s*\? CATEGORY_TEMPLATE_REVISED/, "Category pages with product cards should use the category-template revision date");
+assert.match(sitemapSource, /page\.productCategory\s*\? CATEGORY_TEMPLATE_REVISED/, "Category pages with product cards should use the category-template revision date");
 
 const { formatCommercialMoq } = load('lib/moq.ts');
 const spiceMoq = "Bulk orders accepted; final quantity depends on packaging, destination, and availability";
@@ -87,3 +87,13 @@ assert.match(specificationRouteSource, /formatCommercialMoq\(product\)/, 'Specif
 const categoryPageSource = fs.readFileSync('app/export/[slug]/page.tsx', 'utf8');
 assert.match(categoryPageSource, /MOQ: \{formatCommercialMoq\(product\)\}/, 'Category product cards must use the shared commercial MOQ formatter');
 assert.doesNotMatch(categoryPageSource, /product\.moq\s*&&[^\n]*formatCommercialMoq/, 'Category MOQ fallback must not be hidden when the stored MOQ is blank');
+
+const productEditorial = JSON.parse(fs.readFileSync("lib/productEditorial.json", "utf8"));
+const targeted = ["basmati-1121-rice", "basmati-rice", "non-basmati-rice", "sona-masoori-rice", "red-chilli", "red-chilli-powder", "turmeric-fingers", "turmeric-powder", "garam-masala"];
+const descriptions = targeted.map(slug => productEditorial[slug].metaDescription.after);
+assert.equal(new Set(descriptions).size, targeted.length, "Every buyer-intent description should be unique");
+for (const snippet of descriptions) assert.ok(snippet.length >= 80 && snippet.length <= 160, snippet);
+assert.match(homePage, /Indian Rice, Spices &amp; Agricultural Exports/);
+assert.match(productsPageSource, /initialProducts=\{cardProducts\}/, "Do not serialize full catalogue records with the grid");
+assert.match(sitemapSource, /PRIORITY_PRODUCT_SLUGS\.has\(slug\)/);
+console.log("Buyer-intent metadata, sitemap and catalogue payload checks passed");

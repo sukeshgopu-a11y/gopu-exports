@@ -14,6 +14,17 @@ export const revalidate = 30;
 
 type Props = { params: Promise<{ slug: string }> };
 
+const RICE_GUIDE = { href: "/export/rice-exporters-from-india", label: "Compare Indian bulk rice grades" };
+const SPICE_GUIDE = { href: "/export/spice-exporters-from-india", label: "Browse Indian whole spices for import" };
+const POWDER_GUIDE = { href: "/export/spice-powder-exporter-india", label: "Review spice powder and blend requirements" };
+const RELATED_BUYER_GUIDES: Record<string, { href: string; label: string }[]> = {
+  "rice-spice-import-checklist-2026": [RICE_GUIDE, SPICE_GUIDE],
+  "rice-export-from-india-varieties-packaging-buyer-checklist": [RICE_GUIDE],
+  "how-to-import-indian-spices-in-bulk": [SPICE_GUIDE, POWDER_GUIDE],
+  "spice-board-products-from-india-importers-guide": [SPICE_GUIDE, POWDER_GUIDE],
+  "private-label-spice-manufacturing-export-opportunities-india": [POWDER_GUIDE],
+};
+
 async function getPost(slug: string) {
   return getPublicBlogPostBySlug(slug);
 }
@@ -52,6 +63,7 @@ export default async function BlogPostPage({ params }: Props) {
   if (!post) notFound();
 
   const publishedAt = publicationDate(post);
+  const relatedGuides = RELATED_BUYER_GUIDES[post.slug] ?? [];
 
   const paragraphs = (post.content || post.excerpt || "")
     .split(/\n{2,}/)
@@ -97,7 +109,7 @@ export default async function BlogPostPage({ params }: Props) {
         </h1>
         {post.excerpt && <p className="mt-5 text-[18px] leading-8 text-[#64748B]">{post.excerpt}</p>}
         <div className="relative mt-10 h-[420px] overflow-hidden rounded-2xl border border-[#D9E2EC] bg-white">
-          <Image src={post.image || DEFAULT_BLOG_IMAGE} alt={post.title} fill sizes="100vw" className="object-cover" />
+          <Image src={post.image || DEFAULT_BLOG_IMAGE} alt={post.title} fill sizes="(max-width: 896px) 100vw, 832px" className="object-cover" />
         </div>
         {post.sections && post.sections.length > 0 && (
           <nav className="mt-8 rounded-2xl border border-[#D9E2EC] bg-white p-6">
@@ -141,6 +153,16 @@ export default async function BlogPostPage({ params }: Props) {
               ))}
             </div>
           </section>
+        )}
+        {relatedGuides.length > 0 && (
+          <nav aria-label="Related buying guides" className="mt-10 rounded-2xl border border-[#D9E2EC] bg-white p-6">
+            <h2 className="text-xl font-bold">Compare products for your import order</h2>
+            <ul className="mt-3 space-y-2">
+              {relatedGuides.map((guide) => (
+                <li key={guide.href}><Link href={guide.href} className="font-semibold text-[#0E7490] underline underline-offset-4">{guide.label}</Link></li>
+              ))}
+            </ul>
+          </nav>
         )}
         <div className="mt-10 flex flex-wrap gap-3 rounded-2xl bg-[#071624] p-6">
           <Link href="/products" className="rounded-lg bg-[#0E7490] px-5 py-3 text-[13px] font-bold text-white">
