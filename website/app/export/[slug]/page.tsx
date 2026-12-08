@@ -15,7 +15,6 @@ const HYDERABAD_EXPORT_DESCRIPTION =
   "GOPU Exports is a Hyderabad-based spice and agricultural exporter serving international B2B buyers with red chilli, turmeric, rice and millets from India.";
 
 type Props = { params: Promise<{ slug: string }> };
-type ProductCard = { slug: string; title: string; category: string; tagline?: string; moq?: string };
 
 export function generateStaticParams() {
   return CATEGORY_LANDING_PAGES.map((page) => ({ slug: page.slug }));
@@ -31,10 +30,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return publicMetadata(title, description, `/export/${page.slug}`);
 }
 
-async function getProducts(category?: string): Promise<ProductCard[]> {
-  return category ? (await getPublicProducts()).filter(product => product.category === category).slice(0, 8) : [];
-}
-
 export default async function ExportCategoryPage({ params }: Props) {
   const { slug } = await params;
   const page = getCategoryLandingPage(slug);
@@ -43,7 +38,9 @@ export default async function ExportCategoryPage({ params }: Props) {
   const isHyderabadExportPage = slug === HYDERABAD_EXPORT_SLUG;
   const displayTitle = isHyderabadExportPage ? HYDERABAD_EXPORT_TITLE : page.title;
   const displayDescription = isHyderabadExportPage ? HYDERABAD_EXPORT_DESCRIPTION : page.description;
-  const products = await getProducts(page.productCategory);
+  const catalogue = page.productCategory || page.relatedProducts?.length ? await getPublicProducts() : [];
+  const products = catalogue.filter(product => product.category === page.productCategory).slice(0, 8);
+  const relatedProducts = page.relatedProducts?.filter(link => catalogue.some(product => product.slug === link.slug)) ?? [];
   const breadcrumbs = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -81,7 +78,7 @@ export default async function ExportCategoryPage({ params }: Props) {
       <section className="mx-auto max-w-[1180px] px-6 py-14 sm:px-8">
         <nav aria-label="Breadcrumb" className="mb-8 flex flex-wrap gap-2 text-sm text-[#475569]"><Link href="/">Home</Link><span>/</span><Link href="/products">Export products</Link><span>/</span><span aria-current="page">{displayTitle}</span></nav>
         {page.relatedGuides && <nav aria-label="Related export guides" className="mb-6 flex flex-wrap gap-4">{page.relatedGuides.map(guide => <Link key={guide.href} href={guide.href} className="font-semibold text-[#0E7490] underline underline-offset-4">{guide.title}</Link>)}</nav>}
-        {page.relatedProducts && <div className="mb-8"><h2 className="text-2xl font-bold">Explore the products</h2><div className="mt-4 flex flex-wrap gap-3">{page.relatedProducts.map((product) => <Link key={product.slug} href={`/products/${product.slug}`} className="rounded-lg border border-[#D9E2EC] bg-white px-5 py-3 font-bold text-[#0E7490]">{product.title} →</Link>)}</div></div>}
+        {relatedProducts.length > 0 && <div className="mb-8"><h2 className="text-2xl font-bold">Explore the products</h2><div className="mt-4 flex flex-wrap gap-3">{relatedProducts.map((product) => <Link key={product.slug} href={`/products/${product.slug}`} className="rounded-lg border border-[#D9E2EC] bg-white px-5 py-3 font-bold text-[#0E7490]">{product.title} →</Link>)}</div></div>}
 
         {isHyderabadExportPage && (
           <div className="mb-8 grid gap-5 rounded-2xl border border-[#C7E7EC] bg-[#F0FBFC] p-7 md:grid-cols-[1.4fr_1fr] md:items-start">

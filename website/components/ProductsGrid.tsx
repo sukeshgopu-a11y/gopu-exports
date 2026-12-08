@@ -54,21 +54,25 @@ function sortCategories(a: string, b: string) {
   return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi) || a.localeCompare(b);
 }
 
-export default function ProductsGrid({ initialProducts = [] }: { initialProducts?: Product[] }) {
-  const [products, setProducts] = useState<Product[]>(initialProducts);
-  const [loading, setLoading] = useState(initialProducts.length === 0);
+export default function ProductsGrid({ initialProducts }: { initialProducts?: Product[] }) {
+  const [products, setProducts] = useState<Product[]>(initialProducts ?? []);
+  const [loading, setLoading] = useState(initialProducts === undefined);
   const [active, setActive] = useState("All");
   const [featuredOnly, setFeaturedOnly] = useState(false);
   const [query, setQuery] = useState("");
 
   useEffect(() => {
-    if (initialProducts.length > 0) return;
+    if (initialProducts !== undefined) {
+      setProducts(initialProducts);
+      setLoading(false);
+      return;
+    }
     fetch("/api/products?active=true", { cache: "no-store" })
       .then((r) => r.json())
       .then((data) => setProducts(Array.isArray(data) ? data : []))
       .catch(() => setProducts([]))
       .finally(() => setLoading(false));
-  }, [initialProducts.length]);
+  }, [initialProducts]);
 
   const categories = useMemo(() => ["All", ...Array.from(new Set(products.map((p) => p.category))).sort(sortCategories)], [products]);
 
