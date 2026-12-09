@@ -11,7 +11,7 @@ export default function Breadcrumbs({ items, inverse = false }: {
     "@type": "BreadcrumbList",
     itemListElement: items.map((item, index) => ({
       "@type": "ListItem", position: index + 1, name: item.name,
-      item: new URL(item.href, SITE_URL).href,
+      item: item.href === "/" ? SITE_URL : new URL(item.href, SITE_URL).href,
     })),
   };
   return <>

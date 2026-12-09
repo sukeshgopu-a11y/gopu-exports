@@ -116,6 +116,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ? product.metaTitle.replace(/\s*\|\s*GOPU Exports\s*$/i, "")
     : `${product.title} Exporter from India`;
   const description = slug === "fresh-potato" ? "Source fresh potatoes from India for wholesale distribution. Discuss variety, grade, sizing, packing, quantity, destination and export documents with GOPU Exports." : product.metaDescription || `${product.title} from India for international importers and distributors. Review product specifications, packaging and bulk export quotation options.`;
+  // Stock-photo hosts are not used as the share image; fall back to the brand card instead.
+  const shareImage = product.image && !/^https?:\/\/(images\.)?unsplash\.com\//i.test(product.image)
+    ? { url: product.image, alt: `${product.title} export product` }
+    : { url: "/logos/og-image.png", width: 1200, height: 630, alt: "GOPU Exports — India, delivered globally" };
   return {
     title: slug === "fresh-potato" ? { absolute: "Fresh Potato Exporter from India | GOPU Exports" } : title,
     description,
@@ -125,13 +129,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description,
       url: `/products/${product.slug}`,
       type: "website",
-      images: product.image ? [{ url: product.image, alt: `${product.title} export product` }] : undefined,
+      images: [shareImage],
     },
     twitter: {
       card: "summary_large_image",
       title: `${title} | GOPU Exports`,
       description,
-      images: product.image ? [product.image] : undefined,
+      images: [shareImage.url],
     },
   };
 }

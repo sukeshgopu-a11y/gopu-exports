@@ -73,7 +73,7 @@ export default function AboutPage() {
             <p className="text-[11px] font-black tracking-[0.26em] text-white/60">ABOUT GOPU EXPORTS</p>
           </div>
           <h1 className="mt-5 max-w-3xl text-4xl font-bold leading-[1.12] tracking-tight text-white sm:text-5xl lg:text-6xl">
-            Indian Agricultural Exports<br />
+            Indian Agricultural Exports{" "}<br />
             <span className="text-[#67C9D8]">Built Around Buyer Requirements</span>
           </h1>
           <p className="mt-6 max-w-xl text-[17px] leading-[1.8] text-slate-300">

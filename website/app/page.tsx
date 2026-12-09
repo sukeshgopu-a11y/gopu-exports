@@ -7,7 +7,7 @@ import { serializeJsonLd } from "@/lib/jsonLd";
 import { publicMetadata, SITE_URL } from "@/lib/seo";
 
 export const revalidate = 300;
-export const metadata = publicMetadata("Indian Rice & Spice Exporter", "Source Indian rice, whole spices and spice powders for international wholesale. Share your grade, pack size, quantity and destination for an export quote.", "/");
+export const metadata = { ...publicMetadata("Indian Rice & Spice Exporter", "Source Indian rice, whole spices and spice powders for international wholesale. Share your grade, pack size, quantity and destination for an export quote.", "/"), title: { absolute: "Indian Rice & Spice Exporter | GOPU Exports" } };
 
 const categories = [
   { title: "Whole spices", copy: "Chilli, turmeric, cumin and other whole spices.", links: [["Explore whole spices", "/export/spice-exporters-from-india"]] },
@@ -54,6 +54,16 @@ export default async function HomePage() {
           <p className="mt-5 border-t border-white/15 pt-5 text-sm leading-6 text-slate-300">Availability, price and shipment terms are confirmed for each requirement.</p>
           <Link href="/resources/buyer-faq" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#9EE7EF] underline underline-offset-4">First time importing? Read the buyer FAQ <ArrowRight size={14} /></Link>
         </aside>
+      </div>
+    </section>
+    <section className="border-b border-[#D9E2EC] bg-white">
+      <div className="mx-auto max-w-[1280px] px-6 py-12 sm:px-8 sm:py-14">
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#0E7490]">About GOPU Exports</p>
+        <h2 className="mt-3 text-3xl font-bold">An Indian agricultural export company in Hyderabad</h2>
+        <div className="mt-5 grid gap-6 text-base leading-7 text-[#475569] lg:grid-cols-2">
+          <p>GOPU Exports ({COMPANY.legalName}) is based in Hyderabad, Telangana, and supplies Indian spices, rice and selected agricultural products to importers, distributors, wholesalers and food businesses. The catalogue covers whole spices such as <Link href="/products/red-chilli" className="font-semibold text-[#0E7490] underline underline-offset-4">red chilli</Link>, <Link href="/products/turmeric-fingers" className="font-semibold text-[#0E7490] underline underline-offset-4">turmeric</Link> and <Link href="/products/cumin-seeds" className="font-semibold text-[#0E7490] underline underline-offset-4">cumin</Link>; spice powders and masala blends; <Link href="/products/basmati-1121-rice" className="font-semibold text-[#0E7490] underline underline-offset-4">1121 Basmati</Link>, <Link href="/products/sona-masoori-rice" className="font-semibold text-[#0E7490] underline underline-offset-4">Sona Masoori</Link> and other rice varieties; millets; pulses; oil seeds; fresh fruits and vegetables; and processed products such as dehydrated onion and jaggery powder.</p>
+          <p>Each enquiry starts with your specification: product, grade, quantity, packing, destination port and any testing or documents your market requires. Availability, quality checks, export packing and shipping documents are confirmed for each order before commitment, so you know exactly what is being offered. Read the <Link href="/resources/export-process" className="font-semibold text-[#0E7490] underline underline-offset-4">export process</Link> or <Link href="/contact" className="font-semibold text-[#0E7490] underline underline-offset-4">request a quote</Link> to get started.</p>
+        </div>
       </div>
     </section>
     <section className="mx-auto max-w-[1280px] px-6 py-12 sm:px-8 sm:py-16">
