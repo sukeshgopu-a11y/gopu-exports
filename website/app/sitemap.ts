@@ -13,13 +13,16 @@ const CONTENT_REVISED = "2026-09-16";
 // Product pages and specification PDFs were revised for MOQ and HS-heading clarity on 22 Nov 2026.
 const PRODUCT_TEMPLATE_REVISED = "2026-11-22";
 const BUYER_INTENT_REVISED = "2026-12-03";
+const SEO_AUDIT_REVISED = "2026-12-09";
+const SEO_AUDIT_CATEGORY_SLUGS = new Set(["millet-suppliers-india", "fresh-vegetables-exporters-india"]);
 const PRIORITY_PRODUCT_SLUGS = new Set(["basmati-1121-rice", "basmati-rice", "non-basmati-rice", "sona-masoori-rice", "red-chilli", "red-chilli-powder", "turmeric-fingers", "turmeric-powder", "garam-masala"]);
 const PRIORITY_CATEGORY_SLUGS = new Set(["rice-exporters-from-india", "spice-exporters-from-india"]);
 const CATEGORY_TEMPLATE_REVISED = "2026-11-22";
 const COMPANY_VERIFICATION_REVISED = "2026-10-04";
 const STATIC_LAST_MODIFIED: Record<string, string> = {
-  "": BUYER_INTENT_REVISED,
-  "/about": "2026-10-09",
+  "": SEO_AUDIT_REVISED,
+  "/about": SEO_AUDIT_REVISED,
+  "/certifications": SEO_AUDIT_REVISED,
   "/products": "2026-11-22",
   "/blog": "2026-10-09",
   "/company-verification": COMPANY_VERIFICATION_REVISED,
@@ -80,7 +83,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const categoryRoutes: MetadataRoute.Sitemap = CATEGORY_LANDING_PAGES.map((page) => ({
     url: `${BASE_URL}/export/${page.slug}`,
-    lastModified: PRIORITY_CATEGORY_SLUGS.has(page.slug)
+    lastModified: SEO_AUDIT_CATEGORY_SLUGS.has(page.slug)
+      ? SEO_AUDIT_REVISED
+      : PRIORITY_CATEGORY_SLUGS.has(page.slug)
       ? BUYER_INTENT_REVISED
       : page.productCategory
       ? CATEGORY_TEMPLATE_REVISED

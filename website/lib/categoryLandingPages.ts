@@ -94,7 +94,7 @@ export const CATEGORY_LANDING_PAGES: CategoryLandingPage[] = [
     title: "Millet Suppliers India",
     eyebrow: "Indian Millet Exports",
     productCategory: "Millets",
-    description: "Import Indian millets for wholesale, ingredient, food service, and private label requirements.",
+    description: "Import Indian millets in bulk: pearl, finger and foxtail millet for wholesale, ingredient, food service and private label buyers. Request an export quote.",
     keywords: ["millet suppliers India", "Indian millets export", "bulk millet supplier"],
     sections: [
       { heading: "Millet types and forms", body: "Importer discussions may include pearl millet, finger millet, foxtail millet, barnyard millet, kodo millet, sorghum, millet flour, flakes, and retail packs." },
@@ -106,7 +106,7 @@ export const CATEGORY_LANDING_PAGES: CategoryLandingPage[] = [
     title: "Fresh Vegetables Exporters India",
     eyebrow: "Fresh Produce Exports",
     productCategory: "Fresh Vegetables",
-    description: "Plan fresh vegetable exports from India with carton packing, grading, pre-dispatch checks, and shipment coordination.",
+    description: "Import fresh vegetables from India, including onion, potato, tomato and okra, with grading, carton packing, pre-dispatch checks and shipment coordination.",
     keywords: ["fresh vegetables exporters India", "Indian vegetable export", "fresh onion exporters"],
     sections: [
       { heading: "Fresh vegetable exports", body: "Fresh produce enquiries should mention product, variety, size grade, quantity, packing, target shipment week, and destination-country document needs." },

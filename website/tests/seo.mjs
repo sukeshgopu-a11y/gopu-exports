@@ -36,7 +36,7 @@ const featuredPriority = homePage.match(/const priority = \[([^\]]+)\]/)?.[1] ??
 assert.match(featuredPriority, /"basmati-1121-rice"/, "Homepage featured products should include 1121 Basmati Rice");
 assert.doesNotMatch(featuredPriority, /"basmati-rice"/, "Homepage should not substitute generic Basmati Rice for the priority 1121 product");
 const sitemapSource = fs.readFileSync("app/sitemap.ts", "utf8");
-assert.match(sitemapSource, /"": BUYER_INTENT_REVISED/, "Homepage sitemap date must reflect the buyer-intent revision");
+assert.match(sitemapSource, /"": SEO_AUDIT_REVISED/, "Homepage sitemap date must reflect the 9 Dec 2026 SEO audit revision");
 const productsPageSource = fs.readFileSync("app/products/page.tsx", "utf8");
 const productsGridSource = fs.readFileSync("components/ProductsGrid.tsx", "utf8");
 assert.ok(productsPageSource.includes("ProductsGrid"), "Product catalogue page should render the product grid");
@@ -97,3 +97,12 @@ assert.match(homePage, /Indian Rice, Spices &amp; Agricultural Exports/);
 assert.match(productsPageSource, /initialProducts=\{cardProducts\}/, "Do not serialize full catalogue records with the grid");
 assert.match(sitemapSource, /PRIORITY_PRODUCT_SLUGS\.has\(slug\)/);
 console.log("Buyer-intent metadata, sitemap and catalogue payload checks passed");
+
+// 9 Dec 2026 SEO audit regressions
+const homeSource = fs.readFileSync("app/page.tsx", "utf8");
+assert.match(homeSource, /title: \{ absolute: "Indian Rice & Spice Exporter \| GOPU Exports" \}/, "Homepage title must include the brand (layout template does not apply to the root page)");
+assert.match(fs.readFileSync("app/about/page.tsx", "utf8"), /Indian Agricultural Exports\{" "\}<br \/>/, "About H1 needs a space before the line break");
+assert.match(fs.readFileSync("app/certifications/page.tsx", "utf8"), /Company Identifiers &amp;\{" "\}<br \/>/, "Certifications H1 needs a space before the line break");
+const { CATEGORY_LANDING_PAGES: landingPages } = load("lib/categoryLandingPages.ts");
+for (const page of landingPages) assert.ok(page.description.length >= 110 && page.description.length <= 160, `Meta description for /export/${page.slug} should be 110-160 characters (is ${page.description.length})`);
+console.log("SEO audit regressions passed");

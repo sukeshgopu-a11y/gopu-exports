@@ -18,7 +18,7 @@ export default async function CertificationsPage() {
             <p className="text-[11px] font-black tracking-[0.26em] text-white/60">BUYER VERIFICATION</p>
           </div>
           <h1 className="mt-5 max-w-3xl text-[44px] font-black leading-[0.95] tracking-[-0.05em] text-white lg:text-[62px]">
-            Company Identifiers &<br />
+            Company Identifiers &amp;{" "}<br />
             <span className="text-[#67C9D8]">Export Documents.</span>
           </h1>
           <p className="mt-6 max-w-2xl text-[16px] leading-8 text-slate-300">
