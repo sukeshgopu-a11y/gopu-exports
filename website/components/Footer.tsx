@@ -156,6 +156,8 @@ export default function Footer() {
           <span>IEC: {COMPANY.iec}</span>
           <span>CIN: {COMPANY.cin}</span>
           <span>GST: {COMPANY.gst}</span>
+          <span>APEDA RCMC: {COMPANY.apedaRcmc}</span>
+          <span>FSSAI Central: {COMPANY.fssaiCentral}</span>
         </div>
       </div>
 

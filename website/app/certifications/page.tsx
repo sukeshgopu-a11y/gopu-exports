@@ -9,8 +9,8 @@ export const metadata = publicMetadata("Company Identifiers & Export Documents",
 
 const publicIdentifiers = [
   ...COMPANY.verifiedIdentifiers,
-  { label: "APEDA RCMC", value: "RCMC/APEDA/37326/2026-2027", status: "Issued" },
-  { label: "FSSAI Central", value: "13626999000940", status: "Issued" },
+  { label: "APEDA RCMC", value: COMPANY.apedaRcmc, status: "Issued" },
+  { label: "FSSAI Central", value: COMPANY.fssaiCentral, status: "Issued" },
 ];
 
 export default async function CertificationsPage() {
