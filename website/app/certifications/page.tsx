@@ -5,7 +5,13 @@ import { COMPANY } from "@/lib/company";
 
 export const revalidate = 60;
 
-export const metadata = publicMetadata("Company Identifiers & Export Documents", "Verify GOPU Exports using IEC, CIN and GST. Review the separate product-testing and shipment-document requirements for your export order.", "/certifications");
+export const metadata = publicMetadata("Company Identifiers & Export Documents", "Review GOPU Exports IEC, CIN, GST, APEDA RCMC and FSSAI Central Licence details, plus product-testing and shipment-document requirements.", "/certifications");
+
+const publicIdentifiers = [
+  ...COMPANY.verifiedIdentifiers,
+  { label: "APEDA RCMC", value: "RCMC/APEDA/37326/2026-2027", status: "Issued" },
+  { label: "FSSAI Central", value: "13626999000940", status: "Issued" },
+];
 
 export default async function CertificationsPage() {
   return (
@@ -37,14 +43,14 @@ export default async function CertificationsPage() {
                 <h2 className="mt-1 text-3xl font-black tracking-[-0.04em]">Verified public identifiers</h2>
               </div>
             </div>
-            <div className="mt-7 grid gap-4 md:grid-cols-3">
-              {COMPANY.verifiedIdentifiers.map((item) => (
-                <div key={item.label} className="rounded-2xl border border-[#D9E2EC] bg-[#F8FAFC] p-5">
-                  <div className="flex items-center justify-between gap-3">
+            <div className="mt-7 grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">
+              {publicIdentifiers.map((item) => (
+                <div key={item.label} className="min-w-0 rounded-2xl border border-[#D9E2EC] bg-[#F8FAFC] p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
                     <p className="text-[11px] font-black uppercase tracking-[0.18em] text-[#0E7490]">{item.label}</p>
-                    <span className="rounded-full bg-[#DCFCE7] px-2.5 py-1 text-[11px] font-bold text-[#166534]">Verified</span>
+                    <span className="rounded-full bg-[#DCFCE7] px-2.5 py-1 text-[11px] font-bold text-[#166534]">{item.status}</span>
                   </div>
-                  <p className="mt-4 break-words text-lg font-black text-[#0F172A]">{item.value}</p>
+                  <p className="mt-4 text-lg font-black text-[#0F172A] [overflow-wrap:anywhere]">{item.value}</p>
                 </div>
               ))}
             </div>
@@ -74,7 +80,7 @@ export default async function CertificationsPage() {
                 <p className="text-[11px] font-black uppercase tracking-[0.22em] text-[#67C9D8]">Buyer Note</p>
               </div>
               <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-300">
-                IEC, CIN and GST identify the company; they are not product-quality certifications. Share any required laboratory or third-party inspection scope with the buyer desk. Provider availability, cost and documents must be confirmed before an order is accepted. For verification and export enquiries, contact {COMPANY.contactPerson}.
+                IEC, CIN and GST identify the company. APEDA RCMC and the FSSAI Central Licence are registration and licensing documents, not product-quality certifications. Share any required laboratory or third-party inspection scope with the buyer desk. Provider availability, cost and documents must be confirmed before an order is accepted. For verification and export enquiries, contact {COMPANY.contactPerson}.
               </p>
             </div>
             <Link href="/contact?verification=true" className="shrink-0 rounded-xl bg-white px-5 py-3 text-sm font-black text-[#071624] transition hover:bg-[#F0F9FA]">

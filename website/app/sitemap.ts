@@ -23,6 +23,7 @@ const STATIC_LAST_MODIFIED: Record<string, string> = {
   "/products": "2026-11-22",
   "/blog": "2026-10-09",
   "/company-verification": COMPANY_VERIFICATION_REVISED,
+  "/certifications": "2026-12-14",
   "/contact": BUYER_INTENT_REVISED,
   "/shipping-policy": BUYER_INTENT_REVISED,
 };
