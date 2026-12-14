@@ -138,3 +138,86 @@ assert.match(contactSource, /Shipment frequency \(optional\)/);
 assert.match(contactSource, /COMPANY\.whatsapp/);
 assert.match(contactSource, /TurnstileWidget/);
 console.log('Lead capture failure combinations, bounded CRM retry, form and security regressions passed');
+
+assert.match(homePage, /title: \{ absolute: "Indian Rice & Spice Exporter \| GOPU Exports" \}/);
+assert.match(homePage, /COMPANY\.whatsapp/);
+assert.match(homePage, /mailto:\$\{COMPANY\.email\}/);
+
+// Exercise the actual POST handlers with in-memory test doubles, not production services.
+const fixtureLead = { name: 'TEST ONLY', company: 'Test importer', email: 'test@example.invalid',
+  phone: '+12025550123', country: 'Canada', product_name: 'Cumin Seeds', quantity: '100 kg' };
+const fixturePhone = { full_phone_e164: '+12025550123', local_phone: '2025550123',
+  country_name: 'United States', country_code: 'US', dial_code: '+1', whatsapp_number_e164: '+12025550123' };
+
+function mockLeadRoute(file, scenario) {
+  const calls = { guard: 0, storage: 0, crm: 0, notifications: 0, status: 0 };
+  const client = { from: () => ({ insert: async () => {
+    calls.storage++;
+    return { error: scenario.websiteOk ? null : { message: 'Mock storage unavailable' } };
+  } }) };
+  const emailDelivery = { admin: { sent: true }, customer: { sent: true } };
+  const modules = {
+    '@/lib/adminAuth': {},
+    '@/src/lib/supabase/public': { createPublicClient: () => client },
+    '@/src/lib/supabase/admin': { createAdminClient: () => client },
+    '@/src/lib/supabase/data': {},
+    '@/lib/leadEmail': { getLeadEmailConfigurationError: () => null, sendLeadEmails: async () => {
+      calls.notifications++;
+      if (scenario.emailThrows) throw new Error('Mock notification failure');
+      return emailDelivery;
+    } },
+    '@/lib/leadStatus': { updateLeadEmailStatus: async () => { calls.status++; } },
+    '@/lib/leadValidation': {
+      prepareLeadRequest: async () => {
+        calls.guard++;
+        return scenario.blocked ? { ok: false, status: 403, error: 'Mock security rejection' } : { ok: true, body: scenario.body ?? fixtureLead };
+      },
+      rejectSpam: () => false,
+      stringField: (body, ...keys) => keys.map(key => body[key]).find(value => typeof value === 'string' && value.trim()) || '',
+      normalizeLeadPhone: () => fixturePhone,
+      validateEmail: email => email.includes('@'),
+      buildSourceUrl: () => 'https://gopuexports.com/contact',
+      buildTimestamp: () => '2026-12-14T12:00:00.000Z',
+    },
+    'next/server': { NextResponse: { json: (body, init) => ({ body, status: init.status }) } },
+    crypto: { randomUUID: () => 'aabbccdd-0000-4000-8000-000000000001' },
+    '@/lib/crmEnquiry': { syncEnquiryToCrm: async () => {
+      calls.crm++;
+      if (!scenario.crmOk) throw new Error('Mock CRM unavailable');
+      return { ref: 'MOCK-CRM', created: true, alerts: [] };
+    } },
+    '@/lib/leadCapture': { captureLead },
+  };
+  const exports = {};
+  const code = ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: {
+    module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022,
+  } }).outputText;
+  vm.runInNewContext(code, { exports, process: { env: {} }, console: { log() {}, error() {} },
+    require: name => { if (!(name in modules)) throw new Error('Unexpected module: ' + name); return modules[name]; } });
+  return { POST: exports.POST, calls };
+}
+for (const file of ['app/api/inquiries/route.ts', 'app/api/quotes/route.ts']) {
+  for (const websiteOk of [true, false]) {
+    for (const crmOk of [true, false]) {
+      const { POST, calls } = mockLeadRoute(file, { websiteOk, crmOk });
+      const result = await POST({});
+      assert.equal(result.status, websiteOk || crmOk ? 201 : 503);
+      assert.equal(calls.guard, 1);
+      assert.equal(calls.storage, 1);
+      assert.equal(calls.crm, 1);
+      assert.equal(calls.notifications, websiteOk || crmOk ? 1 : 0);
+      assert.equal(calls.status, websiteOk ? 1 : 0);
+      if (websiteOk || crmOk) assert.match(result.body.reference, /^GE-RFQ-/);
+      assert.equal(result.body.crmReference, crmOk ? 'MOCK-CRM' : undefined);
+    }
+  }
+  const failure = mockLeadRoute(file, { websiteOk: true, crmOk: false, emailThrows: true });
+  assert.equal((await failure.POST({})).status, 201, 'Confirmed storage survives a notification exception');
+  const blocked = mockLeadRoute(file, { blocked: true });
+  assert.equal((await blocked.POST({})).status, 403);
+  assert.equal(blocked.calls.storage + blocked.calls.crm + blocked.calls.notifications, 0, 'Security rejection must not reach any sink');
+  const invalid = mockLeadRoute(file, { body: { ...fixtureLead, quantity: '' } });
+  assert.equal((await invalid.POST({})).status, 400);
+  assert.equal(invalid.calls.storage + invalid.calls.crm, 0);
+}
+console.log('Both actual enquiry POST handlers passed mocked durability, notification and rejection scenarios');
