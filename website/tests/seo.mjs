@@ -244,3 +244,12 @@ for (const detail of ['IEC: {COMPANY.iec}', 'CIN: {COMPANY.cin}', 'GST: {COMPANY
   assert.ok(footerSource.includes(detail), 'Footer registration: ' + detail);
 }
 console.log('Footer and compliance page share the same APEDA and FSSAI identifiers');
+
+const companyVerificationSource = fs.readFileSync('app/company-verification/page.tsx', 'utf8');
+assert.match(companyVerificationSource, /\.\.\.COMPANY\.verifiedIdentifiers/);
+assert.match(companyVerificationSource, /publicIdentifiers\.map/);
+for (const entry of ['label: "APEDA RCMC", value: COMPANY.apedaRcmc, status: "Issued"', 'label: "FSSAI Central", value: COMPANY.fssaiCentral, status: "Issued"']) {
+  assert.ok(companyVerificationSource.includes(entry), 'Company verification registration: ' + entry);
+}
+assert.match(sitemapSource, /const COMPANY_VERIFICATION_REVISED = "2026-12-14"/);
+console.log('Company verification includes the same number-only APEDA and FSSAI cards');
