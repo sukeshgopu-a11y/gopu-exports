@@ -221,3 +221,18 @@ for (const file of ['app/api/inquiries/route.ts', 'app/api/quotes/route.ts']) {
   assert.equal(invalid.calls.storage + invalid.calls.crm, 0);
 }
 console.log('Both actual enquiry POST handlers passed mocked durability, notification and rejection scenarios');
+
+const compliancePage = fs.readFileSync('app/certifications/page.tsx', 'utf8');
+for (const detail of [
+  'RCMC/APEDA/37326/2026-2027',
+  '13626999000940',
+  'Issued: 11 December 2026',
+  'Valid until: 10 December 2031',
+  'Issued: 3 December 2026',
+  'Fee paid up to: 2 December 2027',
+  'Trader/Merchant – Exporter',
+  'Licensed premises: Kanchanpally, Jangaon, Telangana',
+]) assert.ok(compliancePage.includes(detail), 'Published registration detail: ' + detail);
+assert.ok(compliancePage.includes('not product-quality certifications'));
+assert.match(sitemapSource, /"\/certifications": "2026-12-14"/);
+console.log('Document-backed APEDA and FSSAI registration details and sitemap revision passed');
