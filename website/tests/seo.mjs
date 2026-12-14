@@ -97,3 +97,44 @@ assert.match(homePage, /Indian Rice, Spices &amp; Agricultural Exports/);
 assert.match(productsPageSource, /initialProducts=\{cardProducts\}/, "Do not serialize full catalogue records with the grid");
 assert.match(sitemapSource, /PRIORITY_PRODUCT_SLUGS\.has\(slug\)/);
 console.log("Buyer-intent metadata, sitemap and catalogue payload checks passed");
+
+const { captureLead, retryCrmAcknowledgement } = load('lib/leadCapture.ts');
+for (const websiteOk of [true, false]) {
+  for (const crmOk of [true, false]) {
+    const failures = [];
+    const result = await captureLead(
+      async () => { if (!websiteOk) throw new Error('storage unavailable'); },
+      async () => { if (!crmOk) throw new Error('CRM unavailable'); return { ref: 'TEST-REFERENCE' }; },
+      target => failures.push(target),
+    );
+    assert.equal(result.websiteSaved, websiteOk);
+    assert.equal(result.crm?.ref ?? null, crmOk ? 'TEST-REFERENCE' : null);
+    assert.deepEqual(failures.sort(), [...(!websiteOk ? ['website'] : []), ...(!crmOk ? ['crm'] : [])].sort());
+  }
+}
+const timeouts = [];
+assert.equal(await retryCrmAcknowledgement(async timeout => {
+  timeouts.push(timeout);
+  if (timeouts.length === 1) throw { name: 'TimeoutError' };
+  return 'confirmed';
+}), 'confirmed');
+assert.deepEqual(timeouts, [12000, 5000]);
+let rejectedAttempts = 0;
+await assert.rejects(() => retryCrmAcknowledgement(async () => {
+  rejectedAttempts++;
+  throw new Error('CRM rejected the request');
+}));
+assert.equal(rejectedAttempts, 1);
+for (const path of ['app/api/inquiries/route.ts', 'app/api/quotes/route.ts']) {
+  const route = fs.readFileSync(path, 'utf8');
+  assert.match(route, /await captureLead\(/);
+  assert.match(route, /if \(!capture\.websiteSaved && !capture\.crm\)/);
+  assert.match(route, /if \(capture\.websiteSaved\) await updateLeadEmailStatus/);
+  assert.match(route, /prepareLeadRequest\(req\)/);
+}
+const contactSource = fs.readFileSync('app/contact/ContactPageClient.tsx', 'utf8');
+assert.match(contactSource, /Destination port \/ city \(optional\)/);
+assert.match(contactSource, /Shipment frequency \(optional\)/);
+assert.match(contactSource, /COMPANY\.whatsapp/);
+assert.match(contactSource, /TurnstileWidget/);
+console.log('Lead capture failure combinations, bounded CRM retry, form and security regressions passed');

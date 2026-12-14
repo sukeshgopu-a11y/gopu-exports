@@ -212,11 +212,9 @@ export default function ContactPageClient({ initialProduct = "", catalogue = fal
     if (form.localPhone.trim() && !form.phone.trim()) nextErrors.phone = "Please enter a valid phone number for the selected country.";
     if (!form.country.trim()) nextErrors.country = "Destination country is required.";
     if (form.country === OTHER && !form.countryOther.trim()) nextErrors.countryOther = "Please enter the destination country.";
-    if (!form.port.trim()) nextErrors.port = "Destination port or city is required.";
     if (!form.product.trim()) nextErrors.product = "Product requirement is required.";
     if (form.product === OTHER && !form.productOther.trim()) nextErrors.productOther = "Please enter your product requirement.";
     if (!form.quantity.trim()) nextErrors.quantity = "Quantity is required.";
-    if (!form.frequency.trim()) nextErrors.frequency = "Shipment frequency is required.";
     if (form.frequency === OTHER && !form.frequencyOther.trim()) nextErrors.frequencyOther = "Please enter the shipment frequency.";
     if (turnstileSiteKey && !turnstileToken) nextErrors.turnstile = "Please complete the security verification.";
 
@@ -336,7 +334,7 @@ export default function ContactPageClient({ initialProduct = "", catalogue = fal
                   Share the key buyer details needed for a practical export response.
                 </p>
                 <div className="mt-4 flex flex-wrap gap-2">
-                  {["Company", "Phone", "Destination", "Product", "Quantity", "Frequency"].map((item) => (
+                  {["Company", "Phone", "Destination", "Product", "Quantity"].map((item) => (
                     <span key={item} className="rounded-full border border-white/10 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-white/75">
                       {item}
                     </span>
@@ -370,7 +368,7 @@ export default function ContactPageClient({ initialProduct = "", catalogue = fal
             ) : (
               <form onSubmit={handleSubmit} className="space-y-5 bg-[#F8FAFC] p-5 sm:p-6">
                 <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-900">
-                  Fill all required buyer fields so our team can respond with correct product, packing, destination, and shipment assumptions. For urgent export enquiries, call <a href={COMPANY.phoneHref} className="font-black underline">{COMPANY.phone}</a>.
+                  Fields marked * are required. Port, packing and shipment frequency can be discussed later. Prefer to contact us directly? <a href={`mailto:${COMPANY.email}?subject=Export%20quotation%20request`} className="font-bold underline">Email our export team</a> or <a href={COMPANY.whatsapp} target="_blank" rel="noreferrer" className="font-bold underline">message us on WhatsApp</a>.
                 </div>
 
                 <FormSection title="Step 1 - Buyer" note="Who should our export team contact?">
@@ -425,13 +423,13 @@ export default function ContactPageClient({ initialProduct = "", catalogue = fal
                     <FieldError message={fieldErrors.country} />
                     <FieldError message={fieldErrors.countryOther} />
                   </Field>
-                  <Field label="Destination port / city *">
-                    <Input required placeholder="e.g. Sydney, Dubai, Rotterdam" value={form.port} onChange={set("port")} />
+                  <Field label="Destination port / city (optional)">
+                    <Input placeholder="e.g. Sydney, Dubai, Rotterdam" value={form.port} onChange={set("port")} />
                     <FieldError message={fieldErrors.port} />
                   </Field>
-                  <Field label="Shipment frequency *">
+                  <Field label="Shipment frequency (optional)">
                     <Select value={form.frequency} onChange={set("frequency") as (e: React.ChangeEvent<HTMLSelectElement>) => void}>
-                      <option value="">Select frequency</option>
+                      <option value="">Not decided yet</option>
                       {["One-time trial order","Monthly","Quarterly","Bi-annual","Annual Contract"].map((f) => (
                         <option key={f}>{f}</option>
                       ))}
@@ -476,7 +474,7 @@ export default function ContactPageClient({ initialProduct = "", catalogue = fal
                   <Field label="Product required *">
                     <Select value={form.product} onChange={set("product") as (e: React.ChangeEvent<HTMLSelectElement>) => void}>
                       <option value="">Select product</option>
-                      {["Guntur Red Chilli (S4)","Turmeric (Nizamabad)","Basmati Rice","Fresh Vegetables","Black Pepper","Cumin Seeds","Pulses"].map((p) => (
+                      {["Whole Red Chilli","Red Chilli Powder","Turmeric Fingers","Turmeric Powder","1121 Basmati Rice","Basmati Rice","Fresh Vegetables","Black Pepper","Cumin Seeds","Pulses"].map((p) => (
                         <option key={p}>{p}</option>
                       ))}
                       <option value={OTHER}>{OTHER}</option>
@@ -538,7 +536,7 @@ export default function ContactPageClient({ initialProduct = "", catalogue = fal
                   <div role="alert" className="mt-4 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
                     {error}
                     <div className="mt-2 font-semibold">
-                      Urgent export enquiries: <a href={COMPANY.phoneHref} className="underline">{COMPANY.phone}</a>
+                      If you cannot submit, <a href={`mailto:${COMPANY.email}?subject=Export%20quotation%20request`} className="underline">email us</a> or <a href={COMPANY.whatsapp} target="_blank" rel="noreferrer" className="underline">use WhatsApp</a>.
                     </div>
                   </div>
                 )}

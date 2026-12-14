@@ -1,4 +1,5 @@
 import { getVercelOidcToken } from '@vercel/oidc';
+import { retryCrmAcknowledgement } from './leadCapture';
 
 export type CrmEnquiry = {
   kind: 'inquiry' | 'quote';
@@ -33,13 +34,13 @@ export async function syncEnquiryToCrm(payload: CrmEnquiry): Promise<CrmEnquiryR
     headers['x-vercel-trusted-oidc-idp-token'] = token;
   }
 
-  const response = await fetch(url, {
+  const response = await retryCrmAcknowledgement(timeoutMs => fetch(url, {
     method: 'POST',
     headers,
     body: JSON.stringify(payload),
     cache: 'no-store',
-    signal: AbortSignal.timeout(12_000),
-  });
+    signal: AbortSignal.timeout(timeoutMs),
+  }));
   const result = await response.json().catch(() => null) as CrmEnquiryResult | null;
   if (!response.ok || !result || typeof result.ref !== 'string' || typeof result.created !== 'boolean' || !Array.isArray(result.alerts)) {
     throw new Error(`CRM enquiry sync failed (${response.status})`);
