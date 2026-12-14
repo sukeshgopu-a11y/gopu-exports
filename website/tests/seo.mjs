@@ -223,16 +223,15 @@ for (const file of ['app/api/inquiries/route.ts', 'app/api/quotes/route.ts']) {
 console.log('Both actual enquiry POST handlers passed mocked durability, notification and rejection scenarios');
 
 const compliancePage = fs.readFileSync('app/certifications/page.tsx', 'utf8');
+assert.match(compliancePage, /\.\.\.COMPANY\.verifiedIdentifiers/);
+assert.match(compliancePage, /publicIdentifiers\.map/);
 for (const detail of [
-  'RCMC/APEDA/37326/2026-2027',
-  '13626999000940',
-  'Issued: 11 December 2026',
-  'Valid until: 10 December 2031',
-  'Issued: 3 December 2026',
-  'Fee paid up to: 2 December 2027',
-  'Trader/Merchant – Exporter',
-  'Licensed premises: Kanchanpally, Jangaon, Telangana',
+  'label: "APEDA RCMC", value: "RCMC/APEDA/37326/2026-2027"',
+  'label: "FSSAI Central", value: "13626999000940"',
 ]) assert.ok(compliancePage.includes(detail), 'Published registration detail: ' + detail);
+for (const excluded of ['Issued: 11 December 2026', 'Valid until: 10 December 2031', 'Issued: 3 December 2026', 'Fee paid up to:', 'Licensed premises:', 'Export registrations</h3>']) {
+  assert.ok(!compliancePage.includes(excluded), 'Keep verification cards number-only: ' + excluded);
+}
 assert.ok(compliancePage.includes('not product-quality certifications'));
 assert.match(sitemapSource, /"\/certifications": "2026-12-14"/);
-console.log('Document-backed APEDA and FSSAI registration details and sitemap revision passed');
+console.log('APEDA and FSSAI number-only cards in the shared verification grid passed');
