@@ -54,21 +54,33 @@ function sortCategories(a: string, b: string) {
   return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi) || a.localeCompare(b);
 }
 
-export default function ProductsGrid({ initialProducts = [] }: { initialProducts?: Product[] }) {
-  const [products, setProducts] = useState<Product[]>(initialProducts);
-  const [loading, setLoading] = useState(initialProducts.length === 0);
+export default function ProductsGrid({ initialProducts }: { initialProducts?: Product[] }) {
+  const [fetchedProducts, setFetchedProducts] = useState<Product[]>([]);
+  const [fetchLoading, setFetchLoading] = useState(true);
+  // An empty server catalogue is authoritative; never substitute older client data.
+  const products = initialProducts ?? fetchedProducts;
+  const loading = initialProducts === undefined && fetchLoading;
   const [active, setActive] = useState("All");
   const [featuredOnly, setFeaturedOnly] = useState(false);
   const [query, setQuery] = useState("");
 
   useEffect(() => {
-    if (initialProducts.length > 0) return;
+    if (initialProducts !== undefined) return;
+
+    let cancelled = false;
     fetch("/api/products?active=true", { cache: "no-store" })
       .then((r) => r.json())
-      .then((data) => setProducts(Array.isArray(data) ? data : []))
-      .catch(() => setProducts([]))
-      .finally(() => setLoading(false));
-  }, [initialProducts.length]);
+      .then((data) => {
+        if (!cancelled) setFetchedProducts(Array.isArray(data) ? data : []);
+      })
+      .catch(() => {
+        if (!cancelled) setFetchedProducts([]);
+      })
+      .finally(() => {
+        if (!cancelled) setFetchLoading(false);
+      });
+    return () => { cancelled = true; };
+  }, [initialProducts]);
 
   const categories = useMemo(() => ["All", ...Array.from(new Set(products.map((p) => p.category))).sort(sortCategories)], [products]);
 

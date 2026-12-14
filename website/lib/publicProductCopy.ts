@@ -37,9 +37,13 @@ export function cleanPublicProductText(value: TextValue) {
 export function cleanPublicProduct<T extends Record<string, unknown>>(product: T): T {
   const next: Record<string, unknown> = { ...product };
   // Exact field revisions audited against the public catalogue; preserve subsequent admin edits.
-  const revisions = (editorial as Record<string, Record<string, { before: unknown; after: unknown }>>)[String(product.slug)];
+  const revisions = (editorial as Record<string, Record<string, { before: unknown; previousAfter?: unknown; after: unknown }>>)[String(product.slug)];
   for (const [key, revision] of Object.entries(revisions ?? {})) {
-    if (JSON.stringify(next[key] ?? null) === JSON.stringify(revision.before)) next[key] = revision.after;
+    const current = JSON.stringify(next[key] ?? null);
+    if (
+      current === JSON.stringify(revision.before) ||
+      (revision.previousAfter !== undefined && current === JSON.stringify(revision.previousAfter))
+    ) next[key] = revision.after;
   }
   // Also revise the previously published potato copy if it was saved by an admin.
   // Exact matching keeps later custom descriptions intact.

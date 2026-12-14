@@ -1,7 +1,20 @@
 import type { NextConfig } from "next";
-import { withSentryConfig } from "@sentry/nextjs";
+import { withSentryConfig } from "@sentry/nextjs/config";
 
 const nextConfig: NextConfig = {
+  async rewrites() {
+    const origin = process.env.GOPU_CRM_ORIGIN;
+    if (!origin) return [];
+    const parsed = new URL(origin);
+    if (parsed.protocol !== 'https:' || !parsed.hostname.endsWith('.vercel.app') || parsed.username || parsed.password || parsed.pathname !== '/' || parsed.search || parsed.hash) {
+      throw new Error('GOPU_CRM_ORIGIN must be an exact HTTPS Vercel deployment origin');
+    }
+    return { beforeFiles: [
+      '/admin/:path*', '/api/admin/:path*', '/auth/admin/:path*', '/crm-static/:path*',
+      '/brand/gopu-exports-logo-2026.png',
+      '/brand/gopu-exports-crm-2026.png',
+    ].map(source => ({ source, destination: `${parsed.origin}${source}` })) };
+  },
   turbopack: {
     root: process.cwd(),
   },
@@ -10,7 +23,9 @@ const nextConfig: NextConfig = {
     return [
       { source: "/resources/inquiry-procurement-support", destination: "/resources/export-enquiry-support", permanent: true },
       {
-        source: "/:path*",
+        // Browser CSP reports must stay on their document's origin. Redirecting
+        // www reports to the apex prevents delivery from the permanent CRM URL.
+        source: "/:path((?!admin(?:/|$)|api/admin(?:/|$)|api/csp-report$|auth/admin(?:/|$)|crm-static(?:/|$)|brand/gopu-exports-(?:logo|crm)-2026.png$).*)",
         has: [{ type: "host", value: "www.gopuexports.com" }],
         destination: "https://gopuexports.com/:path*",
         permanent: true,
@@ -75,9 +90,13 @@ const nextConfig: NextConfig = {
 
     return [
       {
+        // Rewritten CRM responses provide their own per-request nonce policy.
+        source: "/((?!admin(?:/|$)|api/admin(?:/|$)|auth/admin(?:/|$)|crm-static(?:/|$)).*)",
+        headers: [{ key: "Content-Security-Policy-Report-Only", value: contentSecurityPolicy }],
+      },
+      {
         source: "/:path*",
         headers: [
-          { key: "Content-Security-Policy-Report-Only", value: contentSecurityPolicy },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -123,6 +142,6 @@ export default sentryEnabled
       release: {
         create: Boolean(process.env.SENTRY_AUTH_TOKEN),
       },
-      disableLogger: true,
+      bundleSizeOptimizations: { excludeDebugStatements: true },
     })
   : nextConfig;

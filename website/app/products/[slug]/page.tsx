@@ -4,11 +4,8 @@ import { cache } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ArrowRight, CheckCircle2, ClipboardCheck, FileText, PackageCheck, Ship } from "lucide-react";
-import { createPublicClient, hasPublicSupabaseConfig } from "@/src/lib/supabase/public";
-import { productToApi, type ProductRow } from "@/src/lib/supabase/data";
-import { getProductBySlug, PRODUCTS } from "@/lib/products";
+import { getPublicProducts } from "@/lib/publicCatalogue";
 import { formatCommercialMoq } from "@/lib/moq";
-import { cleanPublicProduct } from "@/lib/publicProductCopy";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { buildPublicSpecificationGroups, hsDisplayLabel } from "@/lib/publicSpecifications";
 
@@ -107,66 +104,9 @@ function SpecTable({ title, rows }: { title: string; rows: Spec[] }) {
   );
 }
 
-const getProduct = cache(async (slug: string): Promise<Product | null> => {
-  if (!hasPublicSupabaseConfig()) {
-    const fallback = getProductBySlug(slug);
-    return fallback ? cleanPublicProduct({ ...fallback, _id: fallback.slug } as Product) : null;
-  }
-
-  const supabase = createPublicClient();
-  const { data, error } = await supabase
-    .from("products")
-    .select("*")
-    .eq("slug", slug)
-    .eq("is_active", true)
-    .maybeSingle<ProductRow>();
-  if (error) {
-    throw new Error(`Public product lookup failed for ${slug}: ${error.message}`);
-  }
-  if (!data) return null;
-  return cleanPublicProduct(productToApi(data) as Product);
-});
-
-const getRelated = cache(async (slugs: string[]): Promise<Product[]> => {
-  if (!slugs.length) return [];
-  if (!hasPublicSupabaseConfig()) {
-    return slugs
-      .map(getProductBySlug)
-      .filter((product): product is NonNullable<typeof product> => Boolean(product))
-      .map((product) => cleanPublicProduct({ ...product, _id: product.slug } as Product));
-  }
-
-  const supabase = createPublicClient();
-  const { data, error } = await supabase
-    .from("products")
-    .select("*")
-    .in("slug", slugs)
-    .eq("is_active", true)
-    .returns<ProductRow[]>();
-  if (error) return [];
-  return ((data ?? []).map(productToApi) as Product[]).map(cleanPublicProduct);
-});
-
-export async function generateStaticParams() {
-  if (!hasPublicSupabaseConfig()) {
-    return PRODUCTS.map((product) => ({ slug: product.slug }));
-  }
-
-  const supabase = createPublicClient();
-  const { data, error } = await supabase
-    .from("products")
-    .select("slug")
-    .eq("is_active", true)
-    .returns<Array<{ slug: string }>>();
-
-  if (error) {
-    throw new Error(`Could not generate active product routes: ${error.message}`);
-  }
-
-  return (data ?? [])
-    .filter((product) => Boolean(product.slug))
-    .map((product) => ({ slug: product.slug }));
-}
+const getProduct = cache(async (slug: string) =>
+  (await getPublicProducts()).find(product => product.slug === slug)
+);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -203,7 +143,8 @@ export default async function ProductDetailsPage({ params }: Props) {
 
   const isFreshPotato = product.slug === "fresh-potato";
 
-  const related = await getRelated(product.related ?? []);
+  const relatedSlugs = new Set(product.related ?? []);
+  const related = (await getPublicProducts()).filter(item => relatedSlugs.has(item.slug));
   const specs = product.specs ?? [];
   const benefits = product.benefits ?? [];
   const applications = product.applications ?? [];

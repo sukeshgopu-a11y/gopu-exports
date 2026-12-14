@@ -7,6 +7,8 @@ import { updateLeadEmailStatus } from "@/lib/leadStatus";
 import { buildSourceUrl, buildTimestamp, normalizeLeadPhone, prepareLeadRequest, rejectSpam, stringField, validateEmail } from "@/lib/leadValidation";
 import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "crypto";
+import { syncEnquiryToCrm } from "@/lib/crmEnquiry";
+import { captureLead } from "@/lib/leadCapture";
 
 export const dynamic = "force-dynamic";
 
@@ -34,7 +36,6 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const supabase = getLeadWriteClient();
   const prepared = await prepareLeadRequest(req);
   if (!prepared.ok) {
     return NextResponse.json({ error: prepared.error }, { status: prepared.status });
@@ -69,7 +70,6 @@ export async function POST(req: NextRequest) {
     country: "Destination country is required",
     product_name: "Product requirement is required",
     quantity: "Quantity is required",
-    frequency: "Shipment frequency is required",
   };
 
   for (const [field, message] of Object.entries(required)) {
@@ -129,50 +129,70 @@ export async function POST(req: NextRequest) {
     customer_auto_reply_error: initialEmailError,
   };
 
-  const { error } = await supabase
-    .from("inquiries")
-    .insert({
-      ...baseInsert,
-      ...emailStatusDefaults,
-      country_name: phoneDetails.country_name,
-      country_code: phoneDetails.country_code,
-      dial_code: phoneDetails.dial_code,
-      local_phone: phoneDetails.local_phone,
-      full_phone_e164: phoneDetails.full_phone_e164,
-      whatsapp_number_e164: phoneDetails.whatsapp_number_e164,
-    });
+  const capture = await captureLead(
+    async () => {
+      const supabase = getLeadWriteClient();
+      const { error } = await supabase
+        .from("inquiries")
+        .insert({
+          ...baseInsert,
+          ...emailStatusDefaults,
+          country_name: phoneDetails.country_name,
+          country_code: phoneDetails.country_code,
+          dial_code: phoneDetails.dial_code,
+          local_phone: phoneDetails.local_phone,
+          full_phone_e164: phoneDetails.full_phone_e164,
+          whatsapp_number_e164: phoneDetails.whatsapp_number_e164,
+        });
+    
+      if (error && /country_name|country_code|dial_code|local_phone|full_phone_e164|whatsapp_number_e164|admin_email_sent|customer_auto_reply_sent|delivery_token|schema cache/i.test(error.message)) {
+        const fallbackWithToken = await supabase.from("inquiries").insert(baseInsert);
+        if (fallbackWithToken.error) {
+          if (!/delivery_token|schema cache/i.test(fallbackWithToken.error.message)) throw new Error("Website lead storage failed");
+          const fallbackInsert: Record<string, unknown> = { ...baseInsert };
+          delete fallbackInsert.delivery_token;
+          const fallback = await supabase.from("inquiries").insert(fallbackInsert);
+          if (fallback.error) throw new Error("Website lead storage failed");
+        }
+      } else if (error) {
+        throw new Error("Website lead storage failed");
+      }
+    },
+    () => syncEnquiryToCrm({
+      kind: "inquiry", reference, name, company, email, phone, country, product: productName, quantity, incoterm,
+      frequency: stringField(body, "frequency"), message: buyerMessage, sourceUrl, submittedAt: timestamp,
+    }),
+    (target) => console.error("Lead capture destination unconfirmed", { reference, kind: "inquiry", target }),
+  );
 
-  if (error && /country_name|country_code|dial_code|local_phone|full_phone_e164|whatsapp_number_e164|admin_email_sent|customer_auto_reply_sent|delivery_token|schema cache/i.test(error.message)) {
-    const fallbackWithToken = await supabase.from("inquiries").insert(baseInsert);
-    if (fallbackWithToken.error) {
-      const fallbackInsert: Record<string, unknown> = { ...baseInsert };
-      delete fallbackInsert.delivery_token;
-      const fallback = await supabase.from("inquiries").insert(fallbackInsert);
-      if (fallback.error) return NextResponse.json({ error: fallback.error.message }, { status: 400 });
-    }
-  } else if (error) {
-    return NextResponse.json({ error: error.message }, { status: 400 });
+  if (!capture.websiteSaved && !capture.crm) {
+    return NextResponse.json({ error: "We could not confirm receipt. Please contact our export team directly by email or WhatsApp." }, { status: 503 });
   }
 
-  console.log("Lead saved successfully", { leadId, kind: "inquiry" });
+  console.log("Lead receipt confirmed", { leadId, kind: "inquiry", websiteSaved: capture.websiteSaved, crmSaved: Boolean(capture.crm) });
 
-  const delivery = await sendLeadEmails({
-    id: leadId,
-    kind: "inquiry",
-    name,
-    company,
-    email,
-    phone,
-    phoneDetails,
-    country,
-    product: productName,
-    quantity,
-    message: buyerMessage,
-    reference,
-    sourceUrl,
-    timestamp,
-  });
-  await updateLeadEmailStatus("inquiries", leadId, delivery, deliveryToken);
+  try {
+    const delivery = await sendLeadEmails({
+      id: leadId,
+      kind: "inquiry",
+      name,
+      company,
+      email,
+      phone,
+      phoneDetails,
+      country,
+      product: productName,
+      quantity,
+      message: capture.crm ? buyerMessage : `${buyerMessage}\n\nCRM acknowledgement unconfirmed. Check the website reference before creating a CRM record.`,
+      reference,
+      sourceUrl,
+      timestamp,
+    });
+    if (capture.websiteSaved) await updateLeadEmailStatus("inquiries", leadId, delivery, deliveryToken);
+  } catch {
+    // A notification failure must not turn a confirmed durable receipt into a failed submission.
+    console.error("Lead notification status unconfirmed", { reference, kind: "inquiry" });
+  }
 
-  return NextResponse.json({ success: true, reference }, { status: 201 });
+  return NextResponse.json({ success: true, reference, ...(capture.crm ? { crmReference: capture.crm.ref } : {}) }, { status: 201 });
 }
