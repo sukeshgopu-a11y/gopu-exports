@@ -3,7 +3,13 @@ import Link from "next/link";
 import { Building2, CheckCircle2, FileCheck2, Mail, Phone, ShieldCheck } from "lucide-react";
 import { COMPANY } from "@/lib/company";
 
-export const metadata = publicMetadata("Company Verification", "Verify GOPU Exports company identifiers including IEC, CIN, GST, contact details, and document request process for international buyers.", "/company-verification");
+export const metadata = publicMetadata("Company Verification", "Review GOPU Exports IEC, CIN, GST, APEDA RCMC and FSSAI Central Licence numbers, official contacts and document request process.", "/company-verification");
+
+const publicIdentifiers = [
+  ...COMPANY.verifiedIdentifiers,
+  { label: "APEDA RCMC", value: COMPANY.apedaRcmc, status: "Issued" },
+  { label: "FSSAI Central", value: COMPANY.fssaiCentral, status: "Issued" },
+];
 
 export default function CompanyVerificationPage() {
   return (
@@ -33,15 +39,15 @@ export default function CompanyVerificationPage() {
 
       <section className="mx-auto max-w-6xl px-6 py-14 sm:px-8">
         <div className="grid gap-5 lg:grid-cols-3">
-          {COMPANY.verifiedIdentifiers.map((item) => (
-            <div key={item.label} className="rounded-2xl border border-[#D9E2EC] bg-white p-6 shadow-sm">
+          {publicIdentifiers.map((item) => (
+            <div key={item.label} className="min-w-0 rounded-2xl border border-[#D9E2EC] bg-white p-6 shadow-sm">
               <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#E6F4F7] text-[#0E7490]">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E6F4F7] text-[#0E7490]">
                   <ShieldCheck size={22} />
                 </div>
                 <p className="text-[11px] font-black uppercase tracking-[0.22em] text-[#0E7490]">{item.label}</p>
               </div>
-              <p className="mt-5 break-words text-xl font-black tracking-[-0.03em] text-[#0F172A]">{item.value}</p>
+              <p className="mt-5 text-xl font-black tracking-[-0.03em] text-[#0F172A] [overflow-wrap:anywhere]">{item.value}</p>
               <p className="mt-3 inline-flex rounded-full bg-[#DCFCE7] px-3 py-1 text-xs font-bold text-[#166534]">{item.status}</p>
             </div>
           ))}
@@ -83,7 +89,7 @@ export default function CompanyVerificationPage() {
             <h2 className="mt-3 text-3xl font-black tracking-[-0.04em]">How buyers can verify GOPU Exports</h2>
             <div className="mt-6 grid gap-4">
               {[
-                "Confirm IEC, CIN, and GST details before formal purchase discussions.",
+                "Confirm IEC, CIN, GST, APEDA RCMC and FSSAI Central Licence details before formal purchase discussions.",
                 "Request available business documents, product documents, and export documentation samples where relevant.",
                 "Share destination-country document requirements early so the team can confirm feasibility before quotation.",
                 "Use official email and phone details listed on this page for verification communication.",

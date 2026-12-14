@@ -226,8 +226,8 @@ const compliancePage = fs.readFileSync('app/certifications/page.tsx', 'utf8');
 assert.match(compliancePage, /\.\.\.COMPANY\.verifiedIdentifiers/);
 assert.match(compliancePage, /publicIdentifiers\.map/);
 for (const detail of [
-  'label: "APEDA RCMC", value: "RCMC/APEDA/37326/2026-2027"',
-  'label: "FSSAI Central", value: "13626999000940"',
+  'label: "APEDA RCMC", value: COMPANY.apedaRcmc',
+  'label: "FSSAI Central", value: COMPANY.fssaiCentral',
 ]) assert.ok(compliancePage.includes(detail), 'Published registration detail: ' + detail);
 for (const excluded of ['Issued: 11 December 2026', 'Valid until: 10 December 2031', 'Issued: 3 December 2026', 'Fee paid up to:', 'Licensed premises:', 'Export registrations</h3>']) {
   assert.ok(!compliancePage.includes(excluded), 'Keep verification cards number-only: ' + excluded);
@@ -235,3 +235,21 @@ for (const excluded of ['Issued: 11 December 2026', 'Valid until: 10 December 20
 assert.ok(compliancePage.includes('not product-quality certifications'));
 assert.match(sitemapSource, /"\/certifications": "2026-12-14"/);
 console.log('APEDA and FSSAI number-only cards in the shared verification grid passed');
+
+const registrationSource = fs.readFileSync('lib/company.ts', 'utf8');
+const footerSource = fs.readFileSync('components/Footer.tsx', 'utf8');
+assert.ok(registrationSource.includes('apedaRcmc: "RCMC/APEDA/37326/2026-2027"'));
+assert.ok(registrationSource.includes('fssaiCentral: "13626999000940"'));
+for (const detail of ['IEC: {COMPANY.iec}', 'CIN: {COMPANY.cin}', 'GST: {COMPANY.gst}', 'APEDA RCMC: {COMPANY.apedaRcmc}', 'FSSAI Central: {COMPANY.fssaiCentral}']) {
+  assert.ok(footerSource.includes(detail), 'Footer registration: ' + detail);
+}
+console.log('Footer and compliance page share the same APEDA and FSSAI identifiers');
+
+const companyVerificationSource = fs.readFileSync('app/company-verification/page.tsx', 'utf8');
+assert.match(companyVerificationSource, /\.\.\.COMPANY\.verifiedIdentifiers/);
+assert.match(companyVerificationSource, /publicIdentifiers\.map/);
+for (const entry of ['label: "APEDA RCMC", value: COMPANY.apedaRcmc, status: "Issued"', 'label: "FSSAI Central", value: COMPANY.fssaiCentral, status: "Issued"']) {
+  assert.ok(companyVerificationSource.includes(entry), 'Company verification registration: ' + entry);
+}
+assert.match(sitemapSource, /const COMPANY_VERIFICATION_REVISED = "2026-12-14"/);
+console.log('Company verification includes the same number-only APEDA and FSSAI cards');

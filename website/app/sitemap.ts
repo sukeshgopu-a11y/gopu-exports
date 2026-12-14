@@ -16,7 +16,7 @@ const BUYER_INTENT_REVISED = "2026-12-03";
 const PRIORITY_PRODUCT_SLUGS = new Set(["basmati-1121-rice", "basmati-rice", "non-basmati-rice", "sona-masoori-rice", "red-chilli", "red-chilli-powder", "turmeric-fingers", "turmeric-powder", "garam-masala"]);
 const PRIORITY_CATEGORY_SLUGS = new Set(["rice-exporters-from-india", "spice-exporters-from-india"]);
 const CATEGORY_TEMPLATE_REVISED = "2026-11-22";
-const COMPANY_VERIFICATION_REVISED = "2026-10-04";
+const COMPANY_VERIFICATION_REVISED = "2026-12-14";
 const STATIC_LAST_MODIFIED: Record<string, string> = {
   "": BUYER_INTENT_REVISED,
   "/about": "2026-10-09",

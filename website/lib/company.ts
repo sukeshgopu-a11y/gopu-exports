@@ -16,6 +16,8 @@ export const COMPANY = {
   iec: "AAMCG8793P",
   cin: "U46909TS2026PTC212867",
   gst: "36AAMCG8793P1ZE",
+  apedaRcmc: "RCMC/APEDA/37326/2026-2027",
+  fssaiCentral: "13626999000940",
   registeredAddress:
     "Gopu Exports Private Limited, 2nd Floor, Surya Arcade, Door No. 1-9-388, Kushaiguda Road, ECIL, Hyderabad - 500062, Telangana, India",
   landmark: "Landmark: Above Jawed Habib, next to ICICI Home Finance.",
