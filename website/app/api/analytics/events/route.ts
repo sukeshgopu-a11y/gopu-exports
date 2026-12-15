@@ -1,6 +1,8 @@
 import { requireAdminClient, unauthorized } from "@/lib/adminAuth";
 import { createPublicClient } from "@/src/lib/supabase/public";
 import { NextRequest, NextResponse } from "next/server";
+import { getVercelOidcToken } from "@vercel/oidc";
+import { randomUUID } from "node:crypto";
 
 export const dynamic = "force-dynamic";
 
@@ -27,38 +29,155 @@ function cleanMetadata(value: unknown) {
   return Object.fromEntries(entries.map(([key, val]) => [key.slice(0, 60), cleanText(val, 300)]));
 }
 
+
+// CRM reads ex_web_events, not the website's visitor_events. Reuse the
+// existing server-to-server enquiry destination; never forward preview traffic.
+const CRM_EVENTS = new Set([
+  "page_view", "product_view", "cta_click", "whatsapp_click", "email_click",
+  "phone_click", "inquiry_submit", "quote_submit",
+]);
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const PUBLIC_ROUTE = /^\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]*$/i;
+const CRM_WINDOW_MS = 60_000;
+const CRM_MAX_PER_WINDOW = 90;
+const CRM_MAX_BUCKETS = 2048;
+const crmRateBuckets = new Map<string, { count: number; until: number }>();
+
+function crmAllowsRequest(req: Request) {
+  const origin = req.headers.get("origin");
+  if (origin !== "https://gopuexports.com" && origin !== "https://www.gopuexports.com") return false;
+  const fetchSite = req.headers.get("sec-fetch-site");
+  if (fetchSite && fetchSite !== "same-origin") return false;
+  const now = Date.now();
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim().slice(0, 80) || "unknown";
+  let bucket = crmRateBuckets.get(ip);
+  if (!bucket || bucket.until <= now) {
+    if (crmRateBuckets.size >= CRM_MAX_BUCKETS) {
+      for (const [key, entry] of crmRateBuckets) {
+        if (entry.until <= now) crmRateBuckets.delete(key);
+      }
+      if (crmRateBuckets.size >= CRM_MAX_BUCKETS && !crmRateBuckets.has(ip)) return false;
+    }
+    bucket = { count: 0, until: now + CRM_WINDOW_MS };
+    crmRateBuckets.set(ip, bucket);
+  }
+  bucket.count++;
+  return bucket.count <= CRM_MAX_PER_WINDOW;
+}
+
+function referrerOrigin(value: unknown) {
+  if (typeof value !== "string") return "";
+  try {
+    const ref = new URL(value);
+    return ["https:", "http:"].includes(ref.protocol) && !ref.username && !ref.password
+      ? ref.origin.slice(0, 400)
+      : "";
+  } catch {
+    return "";
+  }
+}
+
+async function recordCrmAnalytics(req: Request, body: Record<string, unknown>, country: string) {
+  if (process.env.VERCEL_ENV !== "production") return false;
+  const eventType = String(body.event_type);
+  const sessionId = typeof body.session_id === "string" ? body.session_id : "";
+  const route = typeof body.path === "string" ? body.path : "";
+  if (!CRM_EVENTS.has(eventType) || !UUID.test(sessionId) || route.length > 400 ||
+      !PUBLIC_ROUTE.test(route) || /^\/(?:admin|dashboard|api)(?:\/|$)/i.test(route)) return false;
+  if (!crmAllowsRequest(req)) return false;
+
+  const configuredUrl = process.env.CRM_ENQUIRY_URL?.trim();
+  const secret = (process.env.WEBSITE_ANALYTICS_SECRET ?? process.env.WEBSITE_ENQUIRY_SECRET)?.trim();
+  if (!configuredUrl || !secret) return false;
+  try {
+    const endpoint = new URL(configuredUrl);
+    if (endpoint.protocol !== "https:" || !endpoint.hostname.endsWith(".vercel.app") ||
+        endpoint.username || endpoint.password || endpoint.port ||
+        endpoint.pathname !== "/api/website/enquiry" || endpoint.search || endpoint.hash) {
+      console.warn("CRM analytics destination invalid");
+      return false;
+    }
+    endpoint.pathname = "/api/website/analytics";
+    const token = await getVercelOidcToken();
+    if (!token) return false;
+    const properties: Record<string, string> = {};
+    // The CRM needs only the brochure action, not arbitrary metadata, queries
+    // or form fields that could contain buyer details.
+    if (eventType === "cta_click" && body.metadata && typeof body.metadata === "object" &&
+        "action" in body.metadata && body.metadata.action === "brochure_download") {
+      properties.action = "brochure_download";
+    }
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-website-analytics-secret": secret,
+        "x-vercel-trusted-oidc-idp-token": token,
+      },
+      body: JSON.stringify({
+        eventId: randomUUID(), sessionId, eventType, route,
+        occurredAt: new Date().toISOString(),
+        referrer: referrerOrigin(body.referrer),
+        country: /^[A-Z]{2}$/i.test(country) ? country.toUpperCase() : "",
+        device: ["mobile", "desktop", "tablet"].includes(String(body.device)) ? body.device : "",
+        browser: ["Chrome", "Edge", "Safari", "Firefox", "Other"].includes(String(body.browser)) ? body.browser : "",
+        properties,
+      }),
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(2500),
+    });
+    const result = await response.json().catch(() => null);
+    if (response.ok && result?.recorded === true) return true;
+    console.warn("CRM analytics acknowledgement failed", response.status);
+  } catch {
+    console.warn("CRM analytics delivery failed");
+  }
+  return false;
+}
+
 export async function POST(req: NextRequest) {
-  const body = await req.json().catch(() => null);
+  if (Number(req.headers.get("content-length") || 0) > 8192) {
+    return NextResponse.json({ error: "Event too large" }, { status: 413 });
+  }
+  const raw = await req.text().catch(() => "");
+  if (raw.length > 8192) return NextResponse.json({ error: "Event too large" }, { status: 413 });
+  let body: Record<string, unknown> | null = null;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) body = parsed as Record<string, unknown>;
+  } catch { /* Invalid JSON */ }
   if (!body || !ALLOWED_EVENTS.has(String(body.event_type))) {
     return NextResponse.json({ error: "Invalid event" }, { status: 400 });
   }
 
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
-    return NextResponse.json({ success: false, disabled: true }, { status: 202 });
-  }
-
-  const supabase = createPublicClient();
+  const event = body;
   const country = cleanText(req.headers.get("x-vercel-ip-country"), 4);
   const city = cleanText(req.headers.get("x-vercel-ip-city"), 120);
-
-  const { error } = await supabase.from("visitor_events").insert({
-    event_type: cleanText(body.event_type, 40),
-    session_id: cleanText(body.session_id, 80),
-    path: cleanText(body.path, 400),
-    referrer: cleanText(body.referrer, 400),
-    country: country || null,
-    city: city || null,
-    device: cleanText(body.device, 40),
-    browser: cleanText(body.browser, 80),
-    metadata: cleanMetadata(body.metadata),
-  });
-
-  if (error) {
-    console.error("Analytics event insert failed", error.message);
-    return NextResponse.json({ success: false }, { status: 202 });
-  }
-
-  return NextResponse.json({ success: true }, { status: 201 });
+  const saveWebsite = async () => {
+    if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return false;
+    const supabase = createPublicClient();
+    const { error } = await supabase.from("visitor_events").insert({
+      event_type: cleanText(event.event_type, 40),
+      session_id: cleanText(event.session_id, 80),
+      path: cleanText(event.path, 400),
+      referrer: cleanText(event.referrer, 400),
+      country: country || null,
+      city: city || null,
+      device: cleanText(event.device, 40),
+      browser: cleanText(event.browser, 80),
+      metadata: cleanMetadata(event.metadata),
+    });
+    if (error) {
+      console.error("Analytics event insert failed", error.message);
+      return false;
+    }
+    return true;
+  };
+  const [local, crm] = await Promise.allSettled([saveWebsite(), recordCrmAnalytics(req, event, country)]);
+  if (local.status === "rejected") console.warn("Website analytics delivery failed");
+  const recorded = (local.status === "fulfilled" && local.value) || (crm.status === "fulfilled" && crm.value);
+  return NextResponse.json({ success: recorded }, { status: recorded ? 201 : 202 });
 }
 
 export async function GET(req: NextRequest) {

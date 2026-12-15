@@ -91,7 +91,9 @@ export default function AnalyticsTracker() {
 
       const label = (link.getAttribute("aria-label") || link.textContent || "").trim().slice(0, 120);
       const href = "href" in link ? link.href : "";
-      if (href.includes("wa.me") || href.includes("whatsapp")) {
+      if (href.startsWith(window.location.origin + "/api/products/") && /\/specification(?:[?#]|$)/.test(href)) {
+        trackEvent("cta_click", { action: "brochure_download" });
+      } else if (href.includes("wa.me") || href.includes("whatsapp")) {
         trackEvent("whatsapp_click", { label, href });
       } else if (href.startsWith("mailto:")) {
         trackEvent("email_click", { label });

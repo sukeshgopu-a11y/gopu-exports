@@ -248,3 +248,110 @@ assert.match(sitemapSource, /const COMPANY_VERIFICATION_REVISED = "2026-12-15"/)
 const guides = fs.readFileSync('lib/categoryLandingPages.ts', 'utf8');
 assert.equal(guides.match(/COMPANY\.spicesBoardCres/g)?.length, 2);
 console.log('APEDA, FSSAI and Spices Board registration checks passed');
+
+
+// Verify the actual analytics handler using isolated mock sinks. No test event
+// reaches production, and no live credentials are required.
+const analyticsRoute = ts.transpileModule(fs.readFileSync('app/api/analytics/events/route.ts', 'utf8'), {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+}).outputText;
+const fixtureAnalytics = {
+  event_type: 'product_view',
+  session_id: '97c16423-0c41-4bc2-8b9e-5457df5a1b63',
+  path: '/products/cumin-seeds',
+  referrer: 'https://www.google.com/search?q=private-buyer-text',
+  device: 'desktop',
+  browser: 'Chrome',
+  metadata: { buyer_email: 'not-for-analytics@example.com', search: '?private=1' },
+};
+function mockAnalytics({ localOk = true, crmOk = true, env = 'production', url = 'https://fixture.vercel.app/api/website/enquiry', crmThrows = false } = {}) {
+  const exports = {}, calls = { local: 0, crm: [] };
+  const modules = {
+    '@/lib/adminAuth': {},
+    '@/src/lib/supabase/public': { createPublicClient: () => ({ from: (table) => {
+      assert.equal(table, 'visitor_events');
+      return { insert: async () => { calls.local++; return { error: localOk ? null : { message: 'mock' } }; } };
+    } }) },
+    'next/server': { NextResponse: { json: (body, init) => ({ body, status: init.status }) } },
+    '@vercel/oidc': { getVercelOidcToken: async () => 'mock-oidc' },
+    'node:crypto': { randomUUID: () => 'f9c3640b-c235-4f17-b35a-578dd290e4d6' },
+  };
+  vm.runInNewContext(analyticsRoute, {
+    exports, require: (name) => {
+      if (!(name in modules)) throw new Error('Unexpected analytics module: ' + name);
+      return modules[name];
+    }, URL, AbortSignal,
+    process: { env: { VERCEL_ENV: env, CRM_ENQUIRY_URL: url, WEBSITE_ENQUIRY_SECRET: 'mock-secret',
+      NEXT_PUBLIC_SUPABASE_URL: 'mock-url', NEXT_PUBLIC_SUPABASE_ANON_KEY: 'mock-anon' } },
+    console: { warn() {}, error() {} },
+    fetch: async (endpoint, init) => {
+      calls.crm.push({ endpoint: String(endpoint), init, body: JSON.parse(init.body) });
+      if (crmThrows) throw new Error('mock network failure');
+      return { ok: crmOk, status: crmOk ? 201 : 503, json: async () => ({ recorded: crmOk }) };
+    },
+  });
+  const request = (body, origin = 'https://gopuexports.com') => new Request('https://gopuexports.com/api/analytics/events', {
+    method: 'POST', headers: { origin, 'sec-fetch-site': 'same-origin', 'content-type': 'application/json',
+      'x-vercel-ip-country': 'AE', 'x-forwarded-for': '192.0.2.10' }, body: JSON.stringify(body),
+  });
+  return { POST: exports.POST, calls, request };
+}
+for (const localOk of [true, false]) {
+  for (const crmOk of [true, false]) {
+    const { POST, calls, request } = mockAnalytics({ localOk, crmOk });
+    const result = await POST(request(fixtureAnalytics));
+    assert.equal(result.status, localOk || crmOk ? 201 : 202);
+    assert.equal(result.body.success, localOk || crmOk);
+    assert.equal(calls.local, 1);
+    assert.equal(calls.crm.length, 1);
+    const [forwarded] = calls.crm;
+    assert.equal(forwarded.endpoint, 'https://fixture.vercel.app/api/website/analytics');
+    assert.equal(forwarded.init.headers['x-website-analytics-secret'], 'mock-secret');
+    assert.equal(forwarded.init.headers['x-vercel-trusted-oidc-idp-token'], 'mock-oidc');
+    assert.equal(forwarded.init.redirect, 'error');
+    assert.equal(forwarded.body.eventType, 'product_view');
+    assert.equal(forwarded.body.eventId, 'f9c3640b-c235-4f17-b35a-578dd290e4d6');
+    assert.equal(forwarded.body.sessionId, fixtureAnalytics.session_id);
+    assert.equal(forwarded.body.route, '/products/cumin-seeds');
+    assert.equal(forwarded.body.referrer, 'https://www.google.com');
+    assert.equal(forwarded.body.country, 'AE');
+    assert.deepEqual(forwarded.body.properties, {});
+    assert.ok(!JSON.stringify(forwarded.body).includes('private'));
+    assert.ok(!JSON.stringify(forwarded.body).includes('example.com'));
+  }
+}
+for (const options of [{ env: 'preview' }, { url: 'https://attacker.example/api/website/enquiry' },
+  { url: 'https://fixture.vercel.app/api/website/enquiry?redirect=1' }]) {
+  const { POST, calls, request } = mockAnalytics(options);
+  assert.equal((await POST(request(fixtureAnalytics))).status, 201);
+  assert.equal(calls.crm.length, 0);
+}
+for (const event of [{ ...fixtureAnalytics, path: '/admin/analytics' }, { ...fixtureAnalytics, session_id: 'bad' },
+  { ...fixtureAnalytics, event_type: 'scroll_depth' }, { ...fixtureAnalytics, path: '/contact?email=private' }]) {
+  const { POST, calls, request } = mockAnalytics();
+  assert.equal((await POST(request(event))).status, 201);
+  assert.equal(calls.crm.length, 0);
+}
+{
+  const { POST, calls, request } = mockAnalytics({ crmThrows: true });
+  assert.equal((await POST(request(fixtureAnalytics, 'https://other.example'))).status, 201);
+  assert.equal(calls.crm.length, 0);
+  assert.equal((await POST(request(fixtureAnalytics))).status, 201, 'CRM exception must not prevent local recording');
+  assert.equal((await POST(request({ ...fixtureAnalytics, event_type: 'invalid' }))).status, 400);
+  assert.equal((await POST(request({ ...fixtureAnalytics, metadata: { long: 'x'.repeat(9000) } }))).status, 413);
+  assert.equal(calls.local, 2);
+  assert.equal(calls.crm.length, 1);
+}
+{
+  const { POST, calls, request } = mockAnalytics();
+  await POST(request({ ...fixtureAnalytics, event_type: 'cta_click', metadata: { action: 'brochure_download', private: 'do not forward' } }));
+  assert.deepEqual(calls.crm[0].body.properties, { action: 'brochure_download' });
+  for (let i = 1; i < 92; i++) await POST(request(fixtureAnalytics));
+  assert.equal(calls.crm.length, 90, 'CRM fan-out is bounded per warm instance');
+  assert.equal(calls.local, 92, 'CRM throttling does not change legacy local collection');
+}
+console.log('Analytics relay: CRM contract, fallback, privacy, preview isolation, destination guard and throttling passed');
+
+const trackerSrc = fs.readFileSync('components/AnalyticsTracker.tsx', 'utf8');
+assert.ok(trackerSrc.includes('trackEvent("cta_click", { action: "brochure_download" })'));
+assert.ok(trackerSrc.includes('window.location.origin + "/api/products/"'));
