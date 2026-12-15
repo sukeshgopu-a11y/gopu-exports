@@ -57,5 +57,5 @@ export const publicIdentifiers = [
   ...COMPANY.verifiedIdentifiers,
   { label: "APEDA RCMC", value: COMPANY.apedaRcmc, status: "Issued" },
   { label: "FSSAI Central", value: COMPANY.fssaiCentral, status: "Issued" },
-  { label: "Spices Board of India (CRES)", value: COMPANY.spicesBoardCres, status: "Verified against certificate" },
+  { label: "Spices Board of India (CRES)", value: COMPANY.spicesBoardCres, status: "Verified" },
 ];
