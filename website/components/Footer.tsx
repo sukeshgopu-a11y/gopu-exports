@@ -158,6 +158,7 @@ export default function Footer() {
           <span>GST: {COMPANY.gst}</span>
           <span>APEDA RCMC: {COMPANY.apedaRcmc}</span>
           <span>FSSAI Central: {COMPANY.fssaiCentral}</span>
+          <span>Spices Board of India (CRES): {COMPANY.spicesBoardCres}</span>
         </div>
       </div>
 

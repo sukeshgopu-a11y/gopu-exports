@@ -1,15 +1,9 @@
 import { publicMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { Building2, CheckCircle2, FileCheck2, Mail, Phone, ShieldCheck } from "lucide-react";
-import { COMPANY } from "@/lib/company";
+import { COMPANY, publicIdentifiers } from "@/lib/company";
 
-export const metadata = publicMetadata("Company Verification", "Review GOPU Exports IEC, CIN, GST, APEDA RCMC and FSSAI Central Licence numbers, official contacts and document request process.", "/company-verification");
-
-const publicIdentifiers = [
-  ...COMPANY.verifiedIdentifiers,
-  { label: "APEDA RCMC", value: COMPANY.apedaRcmc, status: "Issued" },
-  { label: "FSSAI Central", value: COMPANY.fssaiCentral, status: "Issued" },
-];
+export const metadata = publicMetadata("Company Verification", "Review GOPU Exports IEC, CIN, GST, APEDA RCMC, FSSAI Central Licence and Spices Board of India CRES numbers. Find official contacts and request documents.", "/company-verification");
 
 export default function CompanyVerificationPage() {
   return (
@@ -89,7 +83,7 @@ export default function CompanyVerificationPage() {
             <h2 className="mt-3 text-3xl font-black tracking-[-0.04em]">How buyers can verify GOPU Exports</h2>
             <div className="mt-6 grid gap-4">
               {[
-                "Confirm IEC, CIN, GST, APEDA RCMC and FSSAI Central Licence details before formal purchase discussions.",
+                "Check the IEC, CIN, GST, APEDA RCMC, FSSAI Central Licence and Spices Board of India CRES numbers before placing an order.",
                 "Request available business documents, product documents, and export documentation samples where relevant.",
                 "Share destination-country document requirements early so the team can confirm feasibility before quotation.",
                 "Use official email and phone details listed on this page for verification communication.",

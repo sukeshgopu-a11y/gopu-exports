@@ -1,3 +1,5 @@
+import { COMPANY } from "./company";
+
 export type CategoryLandingPage = {
   slug: string;
   title: string;
@@ -132,18 +134,18 @@ export const CATEGORY_LANDING_PAGES: CategoryLandingPage[] = [
     keywords: ["APEDA products exporters India", "APEDA product catalogue", "Indian agri product exporters"],
     sections: [
       { heading: "APEDA product category alignment", body: "APEDA official categories include fruits and vegetables and their products, cereal and cereal products, groundnuts and nuts, pickles, papads and chutneys, guar gum, herbal and medicinal plants, floriculture, and other processed food categories." },
-      { heading: "Buyer-ready enquiries", body: "This is a product category guide, not a claim that GOPU Exports holds APEDA registration. Verify any registration needed for the proposed order separately. Use APEDA categories as a starting point, then provide product-specific details such as variety, grade, packing, quantity, destination, and document checklist." },
+      { heading: "GOPU Exports registrations", body: `Our APEDA RCMC number is ${COMPANY.apedaRcmc}. For spices and spice products, our Spices Board of India registration number is ${COMPANY.spicesBoardCres}. For a quote, share the variety, grade, packing, quantity, destination and documents you need.` },
     ],
   },
   {
     slug: "spice-board-products-exporters-india",
     title: "Indian Spice Categories: Buyer Guide",
-    eyebrow: "Spice Board Product Scope",
+    eyebrow: "Spices Board of India",
     productCategory: "Spices",
     description: "Import Indian spice products with specification-led discussions for global importers, processors, and private label buyers.",
     keywords: ["Spice Board products exporters India", "Spices Board India products", "Indian spice suppliers"],
     sections: [
-      { heading: "Spice product scope", body: "This guide does not claim that GOPU Exports holds Spices Board registration or product certification. Confirm applicable registrations and shipment documents before ordering. Spices Board India references a wide spice scope including chilli, turmeric, pepper, cumin, coriander, cardamom, ginger, fennel, fenugreek, cinnamon, clove, nutmeg, mace, and other spice products." },
+      { heading: "Spice exporter registration", body: `GOPU Exports is registered with the Spices Board of India as a merchant exporter of spices and spice products. Our Certificate of Registration as Exporter of Spices (CRES) number is ${COMPANY.spicesBoardCres}. Please confirm testing and documentation requirements for each shipment before ordering.` },
       { heading: "Trade-ready spice quotes", body: "A professional spice quote should include grade, form, quality values, packing, quantity, destination, and testing requirements where applicable." },
     ],
   },

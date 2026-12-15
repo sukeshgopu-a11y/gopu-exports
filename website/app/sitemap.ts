@@ -16,14 +16,15 @@ const BUYER_INTENT_REVISED = "2026-12-03";
 const PRIORITY_PRODUCT_SLUGS = new Set(["basmati-1121-rice", "basmati-rice", "non-basmati-rice", "sona-masoori-rice", "red-chilli", "red-chilli-powder", "turmeric-fingers", "turmeric-powder", "garam-masala"]);
 const PRIORITY_CATEGORY_SLUGS = new Set(["rice-exporters-from-india", "spice-exporters-from-india"]);
 const CATEGORY_TEMPLATE_REVISED = "2026-11-22";
-const COMPANY_VERIFICATION_REVISED = "2026-12-14";
+const COMPANY_VERIFICATION_REVISED = "2026-12-15";
+const REGISTRATION_GUIDES = new Set(["apeda-products-exporters-india", "spice-board-products-exporters-india"]);
 const STATIC_LAST_MODIFIED: Record<string, string> = {
   "": BUYER_INTENT_REVISED,
   "/about": "2026-10-09",
   "/products": "2026-11-22",
   "/blog": "2026-10-09",
   "/company-verification": COMPANY_VERIFICATION_REVISED,
-  "/certifications": "2026-12-14",
+  "/certifications": COMPANY_VERIFICATION_REVISED,
   "/contact": BUYER_INTENT_REVISED,
   "/shipping-policy": BUYER_INTENT_REVISED,
 };
@@ -81,13 +82,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const categoryRoutes: MetadataRoute.Sitemap = CATEGORY_LANDING_PAGES.map((page) => ({
     url: `${BASE_URL}/export/${page.slug}`,
-    lastModified: PRIORITY_CATEGORY_SLUGS.has(page.slug)
+    lastModified: REGISTRATION_GUIDES.has(page.slug)
+      ? COMPANY_VERIFICATION_REVISED
+      : PRIORITY_CATEGORY_SLUGS.has(page.slug)
       ? BUYER_INTENT_REVISED
       : page.productCategory
       ? CATEGORY_TEMPLATE_REVISED
       : page.slug === "agricultural-exporter-hyderabad-telangana"
         ? "2026-10-07"
-        : ["spice-powder-exporter-india", "spice-exporters-from-india", "apeda-products-exporters-india", "spice-board-products-exporters-india"].includes(page.slug)
+        : ["spice-powder-exporter-india", "spice-exporters-from-india"].includes(page.slug)
           ? CONTENT_REVISED
           : undefined,
 

@@ -18,6 +18,7 @@ export const COMPANY = {
   gst: "36AAMCG8793P1ZE",
   apedaRcmc: "RCMC/APEDA/37326/2026-2027",
   fssaiCentral: "13626999000940",
+  spicesBoardCres: "CRES/SBCB/30424/2026-2027",
   registeredAddress:
     "Gopu Exports Private Limited, 2nd Floor, Surya Arcade, Door No. 1-9-388, Kushaiguda Road, ECIL, Hyderabad - 500062, Telangana, India",
   landmark: "Landmark: Above Jawed Habib, next to ICICI Home Finance.",
@@ -52,3 +53,9 @@ export const COMPANY = {
   },
 };
 
+export const publicIdentifiers = [
+  ...COMPANY.verifiedIdentifiers,
+  { label: "APEDA RCMC", value: COMPANY.apedaRcmc, status: "Issued" },
+  { label: "FSSAI Central", value: COMPANY.fssaiCentral, status: "Issued" },
+  { label: "Spices Board of India (CRES)", value: COMPANY.spicesBoardCres, status: "Verified against certificate" },
+];

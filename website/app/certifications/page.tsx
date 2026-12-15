@@ -1,17 +1,11 @@
 import { publicMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { CheckCircle2, FileText, ShieldCheck } from "lucide-react";
-import { COMPANY } from "@/lib/company";
+import { COMPANY, publicIdentifiers } from "@/lib/company";
 
 export const revalidate = 60;
 
-export const metadata = publicMetadata("Company Identifiers & Export Documents", "Review GOPU Exports IEC, CIN, GST, APEDA RCMC and FSSAI Central Licence details, plus product-testing and shipment-document requirements.", "/certifications");
-
-const publicIdentifiers = [
-  ...COMPANY.verifiedIdentifiers,
-  { label: "APEDA RCMC", value: COMPANY.apedaRcmc, status: "Issued" },
-  { label: "FSSAI Central", value: COMPANY.fssaiCentral, status: "Issued" },
-];
+export const metadata = publicMetadata("Company Identifiers & Export Documents", "Check GOPU Exports’ IEC, CIN, GST, APEDA RCMC, FSSAI Central Licence and Spices Board of India CRES numbers. Review testing and shipping documents.", "/certifications");
 
 export default async function CertificationsPage() {
   return (
@@ -80,7 +74,7 @@ export default async function CertificationsPage() {
                 <p className="text-[11px] font-black uppercase tracking-[0.22em] text-[#67C9D8]">Buyer Note</p>
               </div>
               <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-300">
-                IEC, CIN and GST identify the company. APEDA RCMC and the FSSAI Central Licence are registration and licensing documents, not product-quality certifications. Share any required laboratory or third-party inspection scope with the buyer desk. Provider availability, cost and documents must be confirmed before an order is accepted. For verification and export enquiries, contact {COMPANY.contactPerson}.
+                IEC, CIN and GST identify the company. The APEDA RCMC, FSSAI Central Licence and Spices Board of India registration (CRES) are business credentials, not product-quality certifications. Share any required laboratory or third-party inspection scope with the buyer desk. Provider availability, cost and documents must be confirmed before an order is accepted. For verification and export enquiries, contact {COMPANY.contactPerson}.
               </p>
             </div>
             <Link href="/contact?verification=true" className="shrink-0 rounded-xl bg-white px-5 py-3 text-sm font-black text-[#071624] transition hover:bg-[#F0F9FA]">
