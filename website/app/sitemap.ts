@@ -58,19 +58,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: path === "" ? 1 : 0.7,
   }));
 
-  let galleryRoutes: MetadataRoute.Sitemap = [];
-  try {
-    const galleryImages = await getPublicGalleryImages();
-    if (galleryImages.length > 0) {
-      galleryRoutes = [{
-        url: `${BASE_URL}/gallery`,
-        changeFrequency: "monthly",
-        priority: 0.6,
-      }];
-    }
-  } catch {
-    galleryRoutes = [];
-  }
+  const [products, galleryImages, posts] = await Promise.all([
+    getPublicProducts(),
+    getPublicGalleryImages().catch(() => []),
+    getPublicBlogPosts().catch(() => []),
+  ]);
+  const galleryRoutes: MetadataRoute.Sitemap = galleryImages.length ? [{
+    url: BASE_URL + "/gallery",
+    changeFrequency: "monthly",
+    priority: 0.6,
+  }] : [];
 
   const resourceRoutes: MetadataRoute.Sitemap = EXPORT_OPERATION_PAGES.map((page) => ({
     url: `${BASE_URL}/resources/${page.slug}`,
@@ -98,19 +95,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.75,
   }));
 
-  const productRoutes: MetadataRoute.Sitemap = (await getPublicProducts()).map(product => ({
+  const productRoutes: MetadataRoute.Sitemap = products.map(product => ({
     url: BASE_URL + "/products/" + product.slug,
     lastModified: productLastModified(product.slug, product.updatedAt),
     changeFrequency: "weekly",
     priority: ["red-chilli", "turmeric-powder", "red-chilli-powder"].includes(product.slug) ? 0.9 : 0.7,
   }));
 
-  let posts: Awaited<ReturnType<typeof getPublicBlogPosts>> = [];
-  try {
-    posts = await getPublicBlogPosts();
-  } catch {
-    posts = [];
-  }
   const blogRoutes: MetadataRoute.Sitemap = posts
     .map((post) => ({
       url: `${BASE_URL}/blog/${post.slug}`,
