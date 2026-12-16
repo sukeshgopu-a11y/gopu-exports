@@ -6,7 +6,8 @@ import { createPublicClient } from "@/src/lib/supabase/public";
 import { productToApi, type ProductRow } from "@/src/lib/supabase/data";
 
 export type PublicProduct = Pick<Product, "slug" | "title" | "category" | "image"> & Partial<Product> & { _id: string; updatedAt?: string; metaTitle?: string; metaDescription?: string; exportCountries?: string[]; exportPorts?: string[]; containerCapacity?: string; certifications?: string[] };
-const CATALOGUE_TIMEOUT_MS = 4000;
+// The page shell streams immediately; preserve the live visibility check's 8s budget.
+const CATALOGUE_TIMEOUT_MS = 8000;
 
 async function getCatalogueDetails(signal: AbortSignal, slugs?: string[]): Promise<PublicProduct[]> {
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
