@@ -6,16 +6,21 @@ import { createPublicClient } from "@/src/lib/supabase/public";
 import { productToApi, type ProductRow } from "@/src/lib/supabase/data";
 
 export type PublicProduct = Pick<Product, "slug" | "title" | "category" | "image"> & Partial<Product> & { _id: string; updatedAt?: string; metaTitle?: string; metaDescription?: string; exportCountries?: string[]; exportPorts?: string[]; containerCapacity?: string; certifications?: string[] };
-async function getCatalogueDetails(): Promise<PublicProduct[]> {
+const CATALOGUE_TIMEOUT_MS = 4000;
+
+async function getCatalogueDetails(signal: AbortSignal, slugs?: string[]): Promise<PublicProduct[]> {
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
-    return PRODUCTS.map(product => cleanPublicProduct({ ...product, _id: product.slug }));
+    return PRODUCTS.filter(product => !slugs || slugs.includes(product.slug))
+      .map(product => cleanPublicProduct({ ...product, _id: product.slug }));
   }
-  const { data, error } = await createPublicClient()
+  const query = createPublicClient()
     .from("products")
     .select("*")
     .eq("is_active", true)
     .order("sort_order", { ascending: true })
-    .returns<ProductRow[]>();
+    .abortSignal(signal);
+  if (slugs) query.in("slug", slugs);
+  const { data, error } = await query.returns<ProductRow[]>();
 
   if (error) {
     throw new Error(`Public catalogue unavailable: ${error.message}`);
@@ -25,7 +30,7 @@ async function getCatalogueDetails(): Promise<PublicProduct[]> {
   return (data ?? []).map(row => cleanPublicProduct(productToApi(row) as PublicProduct));
 }
 
-async function getVisibleSlugs(): Promise<Set<string> | null> {
+async function getVisibleSlugs(signal: AbortSignal, slugs?: string[]): Promise<Set<string> | null> {
   const origin = process.env.CRM_CATALOGUE_URL;
   const key = process.env.CRM_CATALOGUE_PUBLISHABLE_KEY;
   if (!origin && !key && !process.env.VERCEL) return null;
@@ -34,17 +39,27 @@ async function getVisibleSlugs(): Promise<Set<string> | null> {
   const url = new URL("/rest/v1/web_products", origin);
   url.searchParams.set("select", "slug");
   url.searchParams.set("is_active", "eq.true");
+  if (slugs) url.searchParams.set("slug", "in.(" + slugs.join(",") + ")");
   const response = await fetch(url, {
     headers: { apikey: key },
     cache: "no-store",
-    signal: AbortSignal.timeout(8000),
+    signal,
   });
   if (!response.ok) throw new Error(`CRM catalogue visibility unavailable (${response.status})`);
   const rows: { slug: string }[] = await response.json();
   return new Set(rows.map(row => row.slug));
 }
 
-export const getPublicProducts = cache(async (): Promise<PublicProduct[]> => {
-  const [products, visible] = await Promise.all([getCatalogueDetails(), getVisibleSlugs()]);
+async function loadProducts(slugs?: string[]): Promise<PublicProduct[]> {
+  // Always recheck both sources; a cache must not resurrect hidden products.
+  const signal = AbortSignal.timeout(CATALOGUE_TIMEOUT_MS);
+  const [products, visible] = await Promise.all([getCatalogueDetails(signal, slugs), getVisibleSlugs(signal, slugs)]);
   return visible ? products.filter(product => visible.has(product.slug)) : products;
-});
+}
+
+export const getPublicProducts = cache(() => loadProducts());
+
+export async function getPublicProductsBySlug(slugs: readonly string[]): Promise<PublicProduct[]> {
+  const safeSlugs = [...new Set(slugs.filter(slug => /^[a-z0-9-]+$/.test(slug)))];
+  return safeSlugs.length ? loadProducts(safeSlugs) : [];
+}

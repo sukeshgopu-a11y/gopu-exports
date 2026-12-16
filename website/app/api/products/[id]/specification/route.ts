@@ -3,7 +3,7 @@ import sharp from "sharp";
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFImage, type PDFPage, type RGB } from "pdf-lib";
 import { COMPANY } from "@/lib/company";
 import { formatCommercialMoq } from "@/lib/moq";
-import { getPublicProducts } from "@/lib/publicCatalogue";
+import { getPublicProductsBySlug } from "@/lib/publicCatalogue";
 import { hsDisplayLabel } from "@/lib/publicSpecifications";
 
 
@@ -145,7 +145,7 @@ function drawTextBlock({
 }
 
 async function getProduct(slug: string): Promise<Product | null> {
-  return (await getPublicProducts()).find(product => product.slug === slug) ?? null;
+  return (await getPublicProductsBySlug([slug])).find(product => product.slug === slug) ?? null;
 }
 
 async function embedProductImage(pdf: PDFDocument, imageSrc: string | undefined, origin: string) {
@@ -271,7 +271,16 @@ function drawBullets(page: PDFPage, y: number, items: string[], font: PDFFont, b
 
 export async function GET(req: NextRequest, { params }: RouteContext) {
   const { id: slug } = await params;
-  const product = await getProduct(slug);
+  let product: Product | null;
+  try {
+    product = await getProduct(slug);
+  } catch (error) {
+    console.error("Specification catalogue temporarily unavailable", error);
+    return NextResponse.json({ error: "Specification temporarily unavailable. Please retry shortly." }, {
+      status: 503,
+      headers: { "Cache-Control": "no-store", "Retry-After": "30" },
+    });
+  }
 
   if (!product) {
     return NextResponse.json({ error: "Product not found" }, { status: 404 });

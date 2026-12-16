@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { CatalogueLoading, CatalogueUnavailable } from "@/components/CatalogueStatus";
 import { publicMetadata } from "@/lib/seo";
 import ProductsGrid from "@/components/ProductsGrid";
 import { getPublicProducts } from "@/lib/publicCatalogue";
@@ -7,7 +9,7 @@ import { CATEGORY_LANDING_PAGES } from "@/lib/categoryLandingPages";
 
 import Link from "next/link";
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
 export const metadata = publicMetadata(
   "Indian Agricultural Export Products",
@@ -15,13 +17,20 @@ export const metadata = publicMetadata(
   "/products",
 );
 
-export default async function ProductsPage() {
-  const products = await getPublicProducts();
-  const categories = Array.from(new Set(products.map((product) => product.category).filter(Boolean)));
+async function LiveProductGrid() {
+  const products = await getPublicProducts().catch(error => {
+    console.error("Public catalogue temporarily unavailable", error);
+    return null;
+  });
+  if (!products) return <CatalogueUnavailable />;
   // Only serialize card/search fields; full product specifications stay on detail pages.
   const cardProducts = products.map(({ _id, slug, title, tagline, category, image, description, origin, moq, lead, hs, featured }) => ({
     _id, slug, title, tagline, category, image, description, origin, moq, lead, hs, featured,
   }));
+  return <ProductsGrid initialProducts={cardProducts} />;
+}
+
+export default function ProductsPage() {
   return (
     <main className="min-h-screen bg-[#F5F7FA]">
 
@@ -34,7 +43,6 @@ export default async function ProductsPage() {
           <h1 className="mt-3 max-w-3xl text-4xl font-bold leading-tight tracking-tight text-white sm:text-5xl">Indian Agricultural Export Products</h1>
           <p className="mt-4 max-w-2xl text-base leading-7 text-slate-300">Indian spices, rice and selected agricultural products for international importers, distributors, wholesalers and food-service buyers.</p>
           <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
-            <span className="text-slate-300">{products.length} products · {categories.length} categories</span>
             <a href="#catalogue" className="font-bold text-[#9EE7EF] underline underline-offset-4">Browse catalogue ↓</a>
             <Link href="/contact" className="rounded-lg bg-[#0E7490] px-4 py-2.5 font-semibold text-white hover:bg-[#0A5A70]">REQUEST EXPORT QUOTE</Link>
           </div>
@@ -43,7 +51,7 @@ export default async function ProductsPage() {
 
       {/* ── GRID WITH FILTERS ────────────────────────────────── */}
       <section id="catalogue" className="mx-auto max-w-[1280px] px-6 py-8 sm:px-8">
-        <ProductsGrid initialProducts={cardProducts} />
+        <Suspense fallback={<CatalogueLoading />}><LiveProductGrid /></Suspense>
       </section>
 
       <section className="mx-auto max-w-[1450px] px-6 pb-14 sm:px-8">

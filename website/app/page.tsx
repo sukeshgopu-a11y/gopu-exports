@@ -1,12 +1,14 @@
+import { Suspense } from "react";
+import { CatalogueLoading, CatalogueUnavailable } from "@/components/CatalogueStatus";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { COMPANY } from "@/lib/company";
-import { getPublicProducts } from "@/lib/publicCatalogue";
+import { getPublicProductsBySlug } from "@/lib/publicCatalogue";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { publicMetadata, SITE_URL } from "@/lib/seo";
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 export const metadata = { ...publicMetadata("Indian Rice & Spice Exporter", "Source Indian rice, whole spices and spice powders for international wholesale. Share your grade, pack size, quantity and destination for an export quote.", "/"), title: { absolute: "Indian Rice & Spice Exporter | GOPU Exports" } };
 
 const categories = [
@@ -27,10 +29,22 @@ const steps = [
 ];
 const primary = "inline-flex items-center justify-center gap-2 rounded-lg bg-[#0E7490] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#0A5A70]";
 
-export default async function HomePage() {
-  const products = await getPublicProducts();
+async function FeaturedProducts() {
   const priority = ["red-chilli", "turmeric-fingers", "cumin-seeds", "basmati-1121-rice", "turmeric-powder", "red-chilli-powder"];
+  const products = await getPublicProductsBySlug(priority).catch(error => {
+    console.error("Featured catalogue temporarily unavailable", error);
+    return null;
+  });
+  if (!products) return <CatalogueUnavailable />;
   const featured = priority.flatMap(slug => products.filter(product => product.slug === slug));
+  if (!featured.length) return null;
+  return <div className="mt-7 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">{featured.map(product => <Link key={product.slug} href={"/products/" + product.slug} className="group overflow-hidden rounded-xl border border-[#D9E2EC] transition hover:border-[#0E7490] hover:shadow-md">
+          {product.image && <div className="relative aspect-square bg-slate-100"><Image src={product.image} alt={product.title} fill sizes="(max-width: 768px) 45vw, (max-width: 1024px) 30vw, 190px" className="object-cover" /></div>}
+          <div className="p-4"><h3 className="font-semibold leading-6">{product.title}</h3><p className="mt-3 text-xs font-semibold text-[#0E7490] group-hover:underline">View specifications →</p></div>
+        </Link>)}</div>;
+}
+
+export default function HomePage() {
   return <main className="bg-[#F5F7FA] text-[#0F172A]">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd({
       "@context": "https://schema.org", "@type": "WebSite", "@id": `${SITE_URL}/#website`,
@@ -63,10 +77,7 @@ export default async function HomePage() {
     </section>
     <section className="border-y border-[#D9E2EC] bg-white">
       <div className="mx-auto max-w-[1280px] px-6 py-12 sm:px-8 sm:py-16"><p className="text-xs font-bold uppercase tracking-[0.18em] text-[#0E7490]">Start your shortlist</p><h2 className="mt-3 text-3xl font-bold">Featured export products</h2><p className="mt-3 max-w-2xl text-sm leading-6 text-[#475569]">Review product information, download a specification sheet and send a product-specific enquiry.</p>
-        <div className="mt-7 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">{featured.map(product => <Link key={product.slug} href={"/products/" + product.slug} className="group overflow-hidden rounded-xl border border-[#D9E2EC] transition hover:border-[#0E7490] hover:shadow-md">
-          {product.image && <div className="relative aspect-square bg-slate-100"><Image src={product.image} alt={product.title} fill sizes="(max-width: 768px) 45vw, (max-width: 1024px) 30vw, 190px" className="object-cover" /></div>}
-          <div className="p-4"><h3 className="font-semibold leading-6">{product.title}</h3><p className="mt-3 text-xs font-semibold text-[#0E7490] group-hover:underline">View specifications →</p></div>
-        </Link>)}</div>
+        <Suspense fallback={<CatalogueLoading />}><FeaturedProducts /></Suspense>
       </div>
     </section>
     <section className="mx-auto max-w-[1280px] px-6 py-12 sm:px-8 sm:py-16"><p className="text-xs font-bold uppercase tracking-[0.18em] text-[#0E7490]">From enquiry to shipment</p><h2 className="mt-3 text-3xl font-bold">Know what happens next.</h2><p className="mt-3 max-w-2xl text-sm leading-6 text-[#475569]">Product requirements and order terms are reviewed before a commitment is made.</p>
