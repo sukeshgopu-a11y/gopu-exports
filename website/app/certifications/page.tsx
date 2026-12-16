@@ -77,7 +77,7 @@ export default async function CertificationsPage() {
                 IEC, CIN and GST identify the company. The APEDA RCMC, FSSAI Central Licence and Spices Board of India registration (CRES) are business credentials, not product-quality certifications. Share any required laboratory or third-party inspection scope with the buyer desk. Provider availability, cost and documents must be confirmed before an order is accepted. For verification and export enquiries, contact {COMPANY.contactPerson}.
               </p>
             </div>
-            <Link href="/contact?verification=true" className="shrink-0 rounded-xl bg-white px-5 py-3 text-sm font-black text-[#071624] transition hover:bg-[#F0F9FA]">
+            <Link href="/company-verification#official-verification-contact" className="shrink-0 rounded-xl bg-white px-5 py-3 text-sm font-black text-[#071624] transition hover:bg-[#F0F9FA]">
               Request Documentation
             </Link>
           </div>

@@ -243,7 +243,16 @@ for (const page of ['certifications', 'company-verification']) {
     assert.ok(!source.includes(excluded), 'Keep verification cards number-only: ' + excluded);
   }
 }
-assert.ok(fs.readFileSync('app/certifications/page.tsx', 'utf8').includes('not product-quality certifications'));
+const verificationPageSource = fs.readFileSync('app/company-verification/page.tsx', 'utf8');
+const certificationsPageSource = fs.readFileSync('app/certifications/page.tsx', 'utf8');
+assert.ok(certificationsPageSource.includes('not product-quality certifications'));
+assert.ok(certificationsPageSource.includes('href="/company-verification#official-verification-contact"'));
+assert.ok(verificationPageSource.includes('href="#official-verification-contact"'));
+assert.ok(verificationPageSource.includes('id="official-verification-contact"'));
+assert.ok(verificationPageSource.includes('mailto:${COMPANY.email}?subject='));
+assert.ok(verificationPageSource.includes('href="/contact"'));
+assert.ok(!verificationPageSource.includes('/contact?verification=true'));
+assert.ok(!certificationsPageSource.includes('/contact?verification=true'));
 assert.match(sitemapSource, /const COMPANY_VERIFICATION_REVISED = "2026-12-15"/);
 const guides = fs.readFileSync('lib/categoryLandingPages.ts', 'utf8');
 assert.equal(guides.match(/COMPANY\.spicesBoardCres/g)?.length, 2);

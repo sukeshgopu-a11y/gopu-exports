@@ -21,12 +21,12 @@ export default function CompanyVerificationPage() {
             For buyer verification and export enquiries, contact {COMPANY.contactPerson}.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/contact?verification=true" className="rounded-xl bg-[#0E7490] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#0A5A70]">
+            <a href="#official-verification-contact" className="rounded-xl bg-[#0E7490] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#0A5A70]">
               Request Verification Documents
-            </Link>
-            <a href={`mailto:${COMPANY.email}`} className="rounded-xl border border-white/20 px-6 py-3 text-sm font-bold text-white transition hover:bg-white/10">
-              Email Verification Desk
             </a>
+            <Link href="/contact" className="rounded-xl border border-white/20 px-6 py-3 text-sm font-bold text-white transition hover:bg-white/10">
+              Request Export Quote
+            </Link>
           </div>
         </div>
       </section>
@@ -96,9 +96,12 @@ export default function CompanyVerificationPage() {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-[#D9E2EC] bg-[#071624] p-7 text-white shadow-sm">
+          <div id="official-verification-contact" className="scroll-mt-32 rounded-3xl border border-[#D9E2EC] bg-[#071624] p-7 text-white shadow-sm">
             <FileCheck2 className="h-10 w-10 text-[#67C9D8]" />
             <h2 className="mt-5 text-2xl font-black tracking-[-0.03em]">Official contact</h2>
+            <p className="mt-3 text-sm leading-7 text-slate-300">
+              Email the verification desk with your company name, destination country and the documents you need. A product quantity is not required for a document request.
+            </p>
             <div className="mt-5 grid gap-3 text-sm text-slate-300">
               <a href={`mailto:${COMPANY.email}`} className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-4">
                 <Mail size={18} className="text-[#67C9D8]" />
@@ -117,9 +120,9 @@ export default function CompanyVerificationPage() {
                 Head Office: {COMPANY.hq.address}
               </div>
             </div>
-            <Link href="/contact?verification=true" className="mt-6 inline-flex w-full justify-center rounded-xl bg-white px-5 py-3 text-sm font-black text-[#071624]">
-              Request Verification Documents
-            </Link>
+            <a href={`mailto:${COMPANY.email}?subject=${encodeURIComponent("GOPU Exports verification documents request")}`} className="mt-6 inline-flex w-full justify-center rounded-xl bg-white px-5 py-3 text-sm font-black text-[#071624]">
+              Email Verification Desk
+            </a>
           </div>
         </div>
       </section>
