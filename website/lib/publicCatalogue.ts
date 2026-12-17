@@ -6,8 +6,40 @@ import { createPublicClient } from "@/src/lib/supabase/public";
 import { productToApi, type ProductRow } from "@/src/lib/supabase/data";
 
 export type PublicProduct = Pick<Product, "slug" | "title" | "category" | "image"> & Partial<Product> & { _id: string; updatedAt?: string; metaTitle?: string; metaDescription?: string; exportCountries?: string[]; exportPorts?: string[]; containerCapacity?: string; certifications?: string[] };
-// The page shell streams immediately; preserve the live visibility check's 8s budget.
-const CATALOGUE_TIMEOUT_MS = 8000;
+// Both live sources must succeed. Retry only the failed read, once, to avoid
+// multiplying traffic or returning products with unconfirmed visibility.
+const CATALOGUE_ATTEMPT_TIMEOUTS = [8000, 5000] as const;
+
+class CatalogueHttpError extends Error {
+  constructor(readonly status: number) {
+    super(`HTTP ${status}`);
+  }
+}
+
+async function readCatalogueSource<T>(
+  source: "website details" | "CRM visibility",
+  read: (signal: AbortSignal) => Promise<T>,
+): Promise<T> {
+  for (const [attempt, timeout] of CATALOGUE_ATTEMPT_TIMEOUTS.entries()) {
+    const signal = AbortSignal.timeout(timeout);
+    try {
+      return await read(signal);
+    } catch (error) {
+      const status = error instanceof CatalogueHttpError ? error.status : undefined;
+      const timedOut = signal.aborted || (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError"));
+      const networkError = error instanceof TypeError || status === 0;
+      const transient = timedOut || networkError || status === 408 || (status !== undefined && status >= 500 && status <= 599);
+      // Do not include URLs/keys or raw upstream bodies in application logs.
+      const reason = timedOut ? "timeout" : networkError ? "network error" : status !== undefined ? `HTTP ${status}` : "unexpected error";
+      if (transient && attempt === 0) {
+        console.warn(`Catalogue ${source}: ${reason}; retrying once`);
+        continue;
+      }
+      throw new Error(`Catalogue ${source}: ${reason} (attempt ${attempt + 1})`);
+    }
+  }
+  throw new Error(`Catalogue ${source}: retry limit reached`);
+}
 
 async function getCatalogueDetails(signal: AbortSignal, slugs?: string[]): Promise<PublicProduct[]> {
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
@@ -21,10 +53,10 @@ async function getCatalogueDetails(signal: AbortSignal, slugs?: string[]): Promi
     .order("sort_order", { ascending: true })
     .abortSignal(signal);
   if (slugs) query.in("slug", slugs);
-  const { data, error } = await query.returns<ProductRow[]>();
+  const { data, error, status } = await query.returns<ProductRow[]>();
 
   if (error) {
-    throw new Error(`Public catalogue unavailable: ${error.message}`);
+    throw new CatalogueHttpError(status);
   }
 
   // A successful empty response is authoritative: never resurrect deactivated products.
@@ -46,15 +78,17 @@ async function getVisibleSlugs(signal: AbortSignal, slugs?: string[]): Promise<S
     cache: "no-store",
     signal,
   });
-  if (!response.ok) throw new Error(`CRM catalogue visibility unavailable (${response.status})`);
+  if (!response.ok) throw new CatalogueHttpError(response.status);
   const rows: { slug: string }[] = await response.json();
   return new Set(rows.map(row => row.slug));
 }
 
 async function loadProducts(slugs?: string[]): Promise<PublicProduct[]> {
   // Always recheck both sources; a cache must not resurrect hidden products.
-  const signal = AbortSignal.timeout(CATALOGUE_TIMEOUT_MS);
-  const [products, visible] = await Promise.all([getCatalogueDetails(signal, slugs), getVisibleSlugs(signal, slugs)]);
+  const [products, visible] = await Promise.all([
+    readCatalogueSource("website details", signal => getCatalogueDetails(signal, slugs)),
+    readCatalogueSource("CRM visibility", signal => getVisibleSlugs(signal, slugs)),
+  ]);
   return visible ? products.filter(product => visible.has(product.slug)) : products;
 }
 

@@ -364,3 +364,78 @@ console.log('Analytics relay: CRM contract, fallback, privacy, preview isolation
 const trackerSrc = fs.readFileSync('components/AnalyticsTracker.tsx', 'utf8');
 assert.ok(trackerSrc.includes('trackEvent("cta_click", { action: "brochure_download" })'));
 assert.ok(trackerSrc.includes('window.location.origin + "/api/products/"'));
+
+
+// Run the real public catalogue loader against in-memory upstream responses.
+// Both live sources must be authoritative; a failed lookup must never restore a hidden item.
+function mockPublicCatalogue({ details = [], visibility = [] } = {}) {
+  const exports = {}, calls = { details: [], visibility: [], warnings: [] };
+  const sampleRows = [{ slug: 'cumin-seeds' }, { slug: 'mango' }];
+  const query = {
+    select: () => query, eq: () => query, order: () => query, in: () => query,
+    abortSignal: signal => { calls.details.push(signal); return query; },
+    returns: async () => {
+      const response = details.shift();
+      if (response instanceof Error) throw response;
+      return response ?? { data: sampleRows, error: null, status: 200 };
+    },
+  };
+  const modules = {
+    'server-only': {}, react: { cache: fn => fn },
+    './products': { PRODUCTS: sampleRows }, './publicProductCopy': { cleanPublicProduct: product => product },
+    '@/src/lib/supabase/public': { createPublicClient: () => ({ from: () => query }) },
+    '@/src/lib/supabase/data': { productToApi: row => row },
+  };
+  const code = ts.transpileModule(fs.readFileSync('lib/publicCatalogue.ts', 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  vm.runInNewContext(code, {
+    exports, require: name => { if (!(name in modules)) throw new Error('Unexpected module: ' + name); return modules[name]; },
+    URL, Error, TypeError, AbortSignal: { timeout: ms => ({ ms, aborted: false }) },
+    process: { env: { NEXT_PUBLIC_SUPABASE_URL: 'mock', NEXT_PUBLIC_SUPABASE_ANON_KEY: 'mock',
+      CRM_CATALOGUE_URL: 'https://mock.invalid', CRM_CATALOGUE_PUBLISHABLE_KEY: 'mock', VERCEL: '1' } },
+    console: { warn: message => calls.warnings.push(message) },
+    fetch: async (_url, { signal }) => {
+      calls.visibility.push(signal);
+      const result = visibility.shift();
+      if (result instanceof Error) throw result;
+      if (typeof result === 'number') return { ok: false, status: result };
+      return { ok: true, json: async () => result ?? [{ slug: 'cumin-seeds' }] };
+    },
+  });
+  return { load: exports.getPublicProducts, calls };
+}
+const timeoutError = Object.assign(new Error('mock timeout'), { name: 'TimeoutError' });
+const serverError = { error: { message: 'mock upstream' }, status: 503 };
+for (const scenario of [{ details: [serverError] }, { details: [timeoutError] }, { visibility: [timeoutError] }, { visibility: [503] }]) {
+  const { load: get, calls } = mockPublicCatalogue(scenario);
+  assert.equal((await get()).map(item => item.slug).join(','), 'cumin-seeds', 'A retry must still exclude hidden products');
+  assert.deepEqual(calls.details.map(signal => signal.ms), scenario.details ? [8000, 5000] : [8000]);
+  assert.deepEqual(calls.visibility.map(signal => signal.ms), scenario.visibility ? [8000, 5000] : [8000]);
+  assert.notEqual(calls.details[0], calls.visibility[0], 'Independent reads must not share an abort signal');
+  assert.equal(calls.warnings.length, 1);
+}
+for (const status of [401, 403, 429]) {
+  const { load: get, calls } = mockPublicCatalogue({ visibility: [status] });
+  await assert.rejects(get, /Catalogue CRM visibility: HTTP/);
+  assert.equal(calls.visibility.length, 1, 'Do not retry rejected credentials or rate limits');
+}
+{
+  const { load: get, calls } = mockPublicCatalogue({ visibility: [timeoutError, timeoutError] });
+  await assert.rejects(get, /Catalogue CRM visibility: timeout \(attempt 2\)/);
+  assert.equal(calls.details.length, 1);
+  assert.equal(calls.visibility.length, 2);
+}
+{
+  const { load: get, calls } = mockPublicCatalogue({ details: [serverError, serverError] });
+  await assert.rejects(get, /Catalogue website details: HTTP 503 \(attempt 2\)/);
+  assert.equal(calls.details.length, 2);
+  assert.equal(calls.visibility.length, 1);
+}
+for (const scenario of [{ visibility: [[]] }, { details: [{ data: [], error: null, status: 200 }] }]) {
+  const { load: get, calls } = mockPublicCatalogue(scenario);
+  assert.equal((await get()).length, 0, 'A successful empty response must remain empty');
+  assert.equal(calls.details.length, 1);
+  assert.equal(calls.visibility.length, 1);
+}
+console.log('Public catalogue: independent bounded retries, source failures, and live visibility regressions passed');
