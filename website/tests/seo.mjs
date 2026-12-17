@@ -368,7 +368,7 @@ assert.ok(trackerSrc.includes('window.location.origin + "/api/products/"'));
 
 // Run the real public catalogue loader against in-memory upstream responses.
 // Both live sources must be authoritative; a failed lookup must never restore a hidden item.
-function mockPublicCatalogue({ details = [], visibility = [] } = {}) {
+function mockPublicCatalogue({ details = [], visibility = [], frameworkError } = {}) {
   const exports = {}, calls = { details: [], visibility: [], warnings: [] };
   const sampleRows = [{ slug: 'cumin-seeds' }, { slug: 'mango' }];
   const query = {
@@ -382,6 +382,7 @@ function mockPublicCatalogue({ details = [], visibility = [] } = {}) {
   };
   const modules = {
     'server-only': {}, react: { cache: fn => fn },
+    'next/navigation': { unstable_rethrow: error => { if (error === frameworkError) throw error; } },
     './products': { PRODUCTS: sampleRows }, './publicProductCopy': { cleanPublicProduct: product => product },
     '@/src/lib/supabase/public': { createPublicClient: () => ({ from: () => query }) },
     '@/src/lib/supabase/data': { productToApi: row => row },
@@ -438,4 +439,11 @@ for (const scenario of [{ visibility: [[]] }, { details: [{ data: [], error: nul
   assert.equal(calls.details.length, 1);
   assert.equal(calls.visibility.length, 1);
 }
-console.log('Public catalogue: independent bounded retries, source failures, and live visibility regressions passed');
+{
+  const frameworkError = new Error('Mock Next.js dynamic prerender bailout');
+  const { load: get, calls } = mockPublicCatalogue({ visibility: [frameworkError], frameworkError });
+  await assert.rejects(get, error => error === frameworkError, 'Next.js control-flow errors must escape unchanged');
+  assert.equal(calls.visibility.length, 1);
+  assert.equal(calls.warnings.length, 0);
+}
+console.log('Public catalogue: independent bounded retries, source failures, live visibility and framework bailout regressions passed');

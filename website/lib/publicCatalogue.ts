@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { unstable_rethrow } from "next/navigation";
 import { PRODUCTS, type Product } from "./products";
 import { cleanPublicProduct } from "./publicProductCopy";
 import { createPublicClient } from "@/src/lib/supabase/public";
@@ -25,6 +26,9 @@ async function readCatalogueSource<T>(
     try {
       return await read(signal);
     } catch (error) {
+      // A no-store read during prerendering can signal a framework-controlled
+      // dynamic-render bailout. Never rewrite it as an upstream failure.
+      unstable_rethrow(error);
       const status = error instanceof CatalogueHttpError ? error.status : undefined;
       const timedOut = signal.aborted || (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError"));
       const networkError = error instanceof TypeError || status === 0;
