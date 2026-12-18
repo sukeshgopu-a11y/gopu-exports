@@ -82,11 +82,41 @@ export function drawTextBlock({
   return cursor;
 }
 
+// Image fetches are limited to the site itself and the catalogue's image hosts, so a spoofed
+// Host header or an edited image path cannot make the server request arbitrary URLs.
+const SITE_ORIGIN = "https://gopuexports.com";
+const TRUSTED_IMAGE_HOSTS = [/^gopuexports\.com$/, /^www\.gopuexports\.com$/, /^[a-z0-9-]+\.supabase\.co$/, /^images\.unsplash\.com$/, /^res\.cloudinary\.com$/];
+
+function isLocalOrigin(origin: string) {
+  try {
+    const { hostname } = new URL(origin);
+    return hostname === "localhost" || hostname === "127.0.0.1";
+  } catch {
+    return false;
+  }
+}
+
+export function resolveTrustedImageUrl(imageSrc: string, requestOrigin: string) {
+  try {
+    if (imageSrc.startsWith("/") && !imageSrc.startsWith("//")) {
+      // Local development serves /public itself; everywhere else use the canonical site.
+      const base = process.env.NODE_ENV !== "production" && isLocalOrigin(requestOrigin) ? requestOrigin : SITE_ORIGIN;
+      return new URL(imageSrc, base).toString();
+    }
+    const url = new URL(imageSrc);
+    if (url.protocol !== "https:" || !TRUSTED_IMAGE_HOSTS.some(pattern => pattern.test(url.hostname))) return null;
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
+
 export async function embedProductImage(pdf: PDFDocument, imageSrc: string | undefined, origin: string, maxSize = { width: 1200, height: 900 }, alwaysCompress = false) {
   if (!imageSrc) return null;
 
   try {
-    const imageUrl = imageSrc.startsWith("/") ? `${origin}${imageSrc}` : imageSrc;
+    const imageUrl = resolveTrustedImageUrl(imageSrc, origin);
+    if (!imageUrl) return null;
     const response = await fetch(imageUrl, {
       headers: { Accept: "image/jpeg,image/png,image/webp,image/avif,*/*" },
       cache: "no-store",
