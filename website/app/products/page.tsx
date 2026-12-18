@@ -1,5 +1,4 @@
-import { Suspense } from "react";
-import { CatalogueLoading, CatalogueUnavailable } from "@/components/CatalogueStatus";
+import { CatalogueUnavailable } from "@/components/CatalogueStatus";
 import { publicMetadata } from "@/lib/seo";
 import ProductsGrid from "@/components/ProductsGrid";
 import { getPublicProducts } from "@/lib/publicCatalogue";
@@ -51,7 +50,7 @@ export default function ProductsPage() {
 
       {/* ── GRID WITH FILTERS ────────────────────────────────── */}
       <section id="catalogue" className="mx-auto max-w-[1280px] px-6 py-8 sm:px-8">
-        <Suspense fallback={<CatalogueLoading />}><LiveProductGrid /></Suspense>
+        <LiveProductGrid />
       </section>
 
       <section className="mx-auto max-w-[1450px] px-6 pb-14 sm:px-8">

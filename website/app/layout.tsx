@@ -22,6 +22,12 @@ export const metadata: Metadata = {
     apple: [{ url: "/apple-touch-icon.png?v=4", sizes: "180x180", type: "image/png" }],
   },
   applicationName: "GOPU Exports",
+  // Search engine ownership tokens (Google Search Console, Bing Webmaster Tools).
+  // Set GOOGLE_SITE_VERIFICATION / BING_SITE_VERIFICATION in Vercel; unset values emit nothing.
+  verification: {
+    ...(process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : {}),
+    ...(process.env.BING_SITE_VERIFICATION ? { other: { "msvalidate.01": process.env.BING_SITE_VERIFICATION } } : {}),
+  },
   openGraph: {
     type: "website",
     locale: "en_US",
