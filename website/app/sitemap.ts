@@ -51,6 +51,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/terms-and-conditions",
     "/cookie-policy",
     "/shipping-policy",
+    "/gopu-exports-catalogue.pdf",
   ].map((path) => ({
     url: `${BASE_URL}${path}`,
     lastModified: STATIC_LAST_MODIFIED[path],
