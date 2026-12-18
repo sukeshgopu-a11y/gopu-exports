@@ -465,3 +465,20 @@ assert.match(fs.readFileSync("app/page.tsx", "utf8"), /\/gopu-exports-catalogue\
 assert.match(fs.readFileSync("app/products/page.tsx", "utf8"), /\/gopu-exports-catalogue\.pdf/, "Products page should link the catalogue PDF");
 assert.match(fs.readFileSync("app/sitemap.ts", "utf8"), /"\/gopu-exports-catalogue\.pdf"/, "Sitemap should list the catalogue PDF");
 console.log("Catalogue PDF checks passed");
+
+// The enquiry form lists the full catalogue (grouped by category), not a hard-coded shortlist.
+const contactClient = fs.readFileSync("app/contact/ContactPageClient.tsx", "utf8");
+assert.doesNotMatch(contactClient, /\["Whole Red Chilli","Red Chilli Powder"/, "Enquiry product list must not be hard-coded");
+assert.match(contactClient, /<optgroup/, "Enquiry product list should be grouped by category");
+assert.match(fs.readFileSync("app/contact/page.tsx", "utf8"), /getPublicProducts/, "Enquiry form should load products from the live catalogue");
+{
+  const code = ts.transpileModule(fs.readFileSync("lib/productCategoryOrder.ts", "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
+  const mod = { exports: {} };
+  vm.runInNewContext(code, { exports: mod.exports, module: mod });
+  const groups = mod.exports.groupProductTitles([
+    { title: "Pearl Millet", category: "Millets" }, { title: "Black Pepper", category: "Spices" },
+    { title: "Finger Millet", category: "Millets" }, { title: "Black Pepper", category: "Spices" }, { title: " ", category: "Spices" },
+  ]);
+  assert.deepEqual(JSON.parse(JSON.stringify(groups)), [{ category: "Spices", products: ["Black Pepper"] }, { category: "Millets", products: ["Finger Millet", "Pearl Millet"] }]);
+}
+console.log("Enquiry product list checks passed");

@@ -1,4 +1,7 @@
 import { publicMetadata } from "@/lib/seo";
+import { getPublicProducts } from "@/lib/publicCatalogue";
+import { PRODUCTS } from "@/lib/products";
+import { groupProductTitles } from "@/lib/productCategoryOrder";
 import ContactPageClient from "./ContactPageClient";
 
 export const metadata = publicMetadata(
@@ -7,7 +10,23 @@ export const metadata = publicMetadata(
   "/contact",
 );
 
+async function getProductOptions() {
+  try {
+    const products = await getPublicProducts();
+    if (products.length) return groupProductTitles(products);
+  } catch (error) {
+    console.error("Enquiry form: live catalogue unavailable, using reviewed product list", error);
+  }
+  return groupProductTitles(PRODUCTS);
+}
+
 export default async function ContactPage({ searchParams }: { searchParams: Promise<{ product?: string; catalogue?: string }> }) {
-  const params = await searchParams;
-  return <ContactPageClient initialProduct={typeof params.product === "string" ? params.product.slice(0, 200) : ""} catalogue={Boolean(params.catalogue)} />;
+  const [params, productGroups] = await Promise.all([searchParams, getProductOptions()]);
+  return (
+    <ContactPageClient
+      initialProduct={typeof params.product === "string" ? params.product.slice(0, 200) : ""}
+      catalogue={Boolean(params.catalogue)}
+      productGroups={productGroups}
+    />
+  );
 }

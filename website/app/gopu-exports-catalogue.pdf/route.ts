@@ -4,6 +4,7 @@ import { COMPANY } from "@/lib/company";
 import { formatCommercialMoq } from "@/lib/moq";
 import { getPublicProducts, type PublicProduct } from "@/lib/publicCatalogue";
 import { hsDisplayLabel } from "@/lib/publicSpecifications";
+import { categoryRank } from "@/lib/productCategoryOrder";
 import {
   PAGE_SIZE,
   PAGE_WIDTH,
@@ -31,15 +32,9 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 
 const SITE = "gopuexports.com";
-const CATEGORY_ORDER = ["Spices", "Spice Powders & Blends", "Rice & Grains", "Millets", "Pulses", "Oil Seeds", "Processed Agricultural Products", "Fresh Fruits", "Fresh Vegetables"];
 const CARDS_PER_PAGE = 2;
 const CARD_HEIGHT = 330;
 const CONTENT_TOP = PAGE_HEIGHT - 80;
-
-function categoryRank(category: string) {
-  const index = CATEGORY_ORDER.indexOf(category);
-  return index === -1 ? CATEGORY_ORDER.length : index;
-}
 
 function sortProducts(products: PublicProduct[]) {
   return [...products].sort((a, b) => categoryRank(a.category) - categoryRank(b.category) || a.category.localeCompare(b.category) || a.title.localeCompare(b.title));
