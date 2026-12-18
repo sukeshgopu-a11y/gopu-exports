@@ -93,14 +93,16 @@ export const CATEGORY_LANDING_PAGES: CategoryLandingPage[] = [
   },
   {
     slug: "millet-suppliers-india",
-    title: "Millet Suppliers India",
+    title: "Millet Exporter from India",
     eyebrow: "Indian Millet Exports",
     productCategory: "Millets",
-    description: "Import Indian millets for wholesale, ingredient, food service, and private label requirements.",
-    keywords: ["millet suppliers India", "Indian millets export", "bulk millet supplier"],
+    description: "Export of Indian finger, foxtail and pearl millet for importers, wholesalers and food manufacturers. Request a bulk quote by variety, form, packing and destination.",
+    keywords: ["millet export from India", "millet exporter India", "millet suppliers India", "Indian millets export", "bulk millet supplier"],
     sections: [
       { heading: "Millet types and forms", body: "Importer discussions may include pearl millet, finger millet, foxtail millet, barnyard millet, kodo millet, sorghum, millet flour, flakes, and retail packs." },
       { heading: "Buyer enquiry details", body: "Share variety, form, quantity, packing, destination, organic requirement if any, and quality limits so the export team can respond with practical options." },
+      { heading: "Packing and shipment", body: "Whole millets are commonly shipped in 25 kg or 50 kg PP or jute bags, with private-label retail packs discussed on request. Container loading, palletisation and fumigation needs are confirmed against the destination port and buyer requirements." },
+      { heading: "HS codes and documents", body: "Whole millets generally fall under HS heading 1008 (sub-heading 1008.29 for millets other than seed for sowing), while sorghum falls under heading 1007. The final HS code, phytosanitary certificate, certificate of origin and any lab testing are confirmed for each product and destination before quotation." },
     ],
   },
   {

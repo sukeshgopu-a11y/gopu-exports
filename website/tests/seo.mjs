@@ -458,3 +458,10 @@ for (const file of ["app/page.tsx", "app/products/page.tsx"]) {
 }
 assert.match(fs.readFileSync("app/layout.tsx", "utf8"), /GOOGLE_SITE_VERIFICATION/, "Layout should expose Search Console verification");
 console.log("Crawler-visible rendering checks passed");
+
+// The downloadable export catalogue must stay linked and discoverable.
+assert.ok(fs.existsSync("app/gopu-exports-catalogue.pdf/route.ts"), "Catalogue PDF route should exist");
+assert.match(fs.readFileSync("app/page.tsx", "utf8"), /\/gopu-exports-catalogue\.pdf/, "Homepage should link the catalogue PDF");
+assert.match(fs.readFileSync("app/products/page.tsx", "utf8"), /\/gopu-exports-catalogue\.pdf/, "Products page should link the catalogue PDF");
+assert.match(fs.readFileSync("app/sitemap.ts", "utf8"), /"\/gopu-exports-catalogue\.pdf"/, "Sitemap should list the catalogue PDF");
+console.log("Catalogue PDF checks passed");
