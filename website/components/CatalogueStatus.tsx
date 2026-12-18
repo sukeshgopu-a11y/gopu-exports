@@ -2,10 +2,6 @@
 
 import Link from "next/link";
 
-export function CatalogueLoading() {
-  return <p role="status" className="mt-5 text-sm text-slate-600">Loading products…</p>;
-}
-
 export function CatalogueUnavailable() {
   return (
     <div className="mt-5 rounded-lg border border-slate-200 bg-white p-4 text-sm text-slate-700">

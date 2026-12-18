@@ -447,3 +447,14 @@ for (const scenario of [{ visibility: [[]] }, { details: [{ data: [], error: nul
   assert.equal(calls.warnings.length, 0);
 }
 console.log('Public catalogue: independent bounded retries, source failures, live visibility and framework bailout regressions passed');
+
+// Public pages must ship their content in the first HTML response, not inside a hidden streamed block
+// behind a "Loading…" placeholder (non-Google crawlers and link previews skip hidden content).
+for (const file of ["app/loading.tsx", "app/products/loading.tsx", "app/products/[slug]/loading.tsx", "app/blog/loading.tsx", "app/blog/[slug]/loading.tsx"]) {
+  assert.equal(fs.existsSync(file), false, `${file} would stream public content behind a loading fallback`);
+}
+for (const file of ["app/page.tsx", "app/products/page.tsx"]) {
+  assert.doesNotMatch(fs.readFileSync(file, "utf8"), /<Suspense/, `${file} should render the catalogue directly for crawlers`);
+}
+assert.match(fs.readFileSync("app/layout.tsx", "utf8"), /GOOGLE_SITE_VERIFICATION/, "Layout should expose Search Console verification");
+console.log("Crawler-visible rendering checks passed");

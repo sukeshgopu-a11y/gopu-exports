@@ -1,5 +1,4 @@
-import { Suspense } from "react";
-import { CatalogueLoading, CatalogueUnavailable } from "@/components/CatalogueStatus";
+import { CatalogueUnavailable } from "@/components/CatalogueStatus";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
@@ -77,7 +76,7 @@ export default function HomePage() {
     </section>
     <section className="border-y border-[#D9E2EC] bg-white">
       <div className="mx-auto max-w-[1280px] px-6 py-12 sm:px-8 sm:py-16"><p className="text-xs font-bold uppercase tracking-[0.18em] text-[#0E7490]">Start your shortlist</p><h2 className="mt-3 text-3xl font-bold">Featured export products</h2><p className="mt-3 max-w-2xl text-sm leading-6 text-[#475569]">Review product information, download a specification sheet and send a product-specific enquiry.</p>
-        <Suspense fallback={<CatalogueLoading />}><FeaturedProducts /></Suspense>
+        <FeaturedProducts />
       </div>
     </section>
     <section className="mx-auto max-w-[1280px] px-6 py-12 sm:px-8 sm:py-16"><p className="text-xs font-bold uppercase tracking-[0.18em] text-[#0E7490]">From enquiry to shipment</p><h2 className="mt-3 text-3xl font-bold">Know what happens next.</h2><p className="mt-3 max-w-2xl text-sm leading-6 text-[#475569]">Product requirements and order terms are reviewed before a commitment is made.</p>
