@@ -4,6 +4,7 @@ import { createContext, useContext, useCallback, useState } from "react";
 import { InternationalPhoneInput, type InternationalPhoneValue } from "@/components/InternationalPhoneInput";
 import { TurnstileWidget } from "@/components/TurnstileWidget";
 import { COMPANY } from "@/lib/company";
+import type { ProductOptionGroup } from "@/lib/productCategoryOrder";
 
 const INCOTERMS = ["EXW", "FOB", "CFR", "CIF", "Other / Discuss"];
 const OTHER = "Others";
@@ -148,7 +149,17 @@ function OfficeCard({
   );
 }
 
-export default function ContactPageClient({ initialProduct = "", catalogue = false }: { initialProduct?: string; catalogue?: boolean }) {
+function findCatalogueProduct(groups: ProductOptionGroup[], requested: string) {
+  const wanted = requested.trim().toLowerCase();
+  if (!wanted) return "";
+  for (const group of groups) {
+    const match = group.products.find(product => product.toLowerCase() === wanted);
+    if (match) return match;
+  }
+  return "";
+}
+
+export default function ContactPageClient({ initialProduct = "", catalogue = false, productGroups = [] }: { initialProduct?: string; catalogue?: boolean; productGroups?: ProductOptionGroup[] }) {
   const [selectedInco, setSelectedInco] = useState("FOB");
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -159,7 +170,11 @@ export default function ContactPageClient({ initialProduct = "", catalogue = fal
   const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() ?? "";
 
-  const [form, setForm] = useState(() => ({ ...EMPTY_FORM, product: initialProduct ? OTHER : "", productOther: initialProduct, notes: initialProduct && catalogue ? `Please share the product catalogue and quote details for ${initialProduct}.` : "" }));
+  const [form, setForm] = useState(() => {
+    // A product link (e.g. /contact?product=Finger%20Millet) selects that product when it is in the catalogue.
+    const matchedProduct = findCatalogueProduct(productGroups, initialProduct);
+    return { ...EMPTY_FORM, product: matchedProduct || (initialProduct ? OTHER : ""), productOther: matchedProduct ? "" : initialProduct, notes: initialProduct && catalogue ? `Please share the product catalogue and quote details for ${initialProduct}.` : "" };
+  });
 
   const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
       const value = e.target.value;
@@ -474,10 +489,14 @@ export default function ContactPageClient({ initialProduct = "", catalogue = fal
                   <Field label="Product required *">
                     <Select value={form.product} onChange={set("product") as (e: React.ChangeEvent<HTMLSelectElement>) => void}>
                       <option value="">Select product</option>
-                      {["Whole Red Chilli","Red Chilli Powder","Turmeric Fingers","Turmeric Powder","1121 Basmati Rice","Basmati Rice","Fresh Vegetables","Black Pepper","Cumin Seeds","Pulses"].map((p) => (
-                        <option key={p}>{p}</option>
+                      {productGroups.map((group) => (
+                        <optgroup key={group.category} label={group.category}>
+                          {group.products.map((product) => (
+                            <option key={product} value={product}>{product}</option>
+                          ))}
+                        </optgroup>
                       ))}
-                      <option value={OTHER}>{OTHER}</option>
+                      <option value={OTHER}>Other product (type below)</option>
                     </Select>
                     {form.product === OTHER && (
                       <Input
