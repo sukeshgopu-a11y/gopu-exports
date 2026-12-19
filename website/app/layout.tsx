@@ -3,7 +3,7 @@ import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 import ConditionalLayout from "@/components/ConditionalLayout";
-import { COMPANY } from "@/lib/company";
+import { COMPANY, publicIdentifiers } from "@/lib/company";
 
 export const metadata: Metadata = {
   title: {
@@ -75,11 +75,11 @@ const organizationJsonLd = {
   email: COMPANY.email,
   telephone: COMPANY.phone,
   taxID: COMPANY.gst,
-  identifier: [
-    { "@type": "PropertyValue", name: "IEC", value: COMPANY.iec },
-    { "@type": "PropertyValue", name: "CIN", value: COMPANY.cin },
-    { "@type": "PropertyValue", name: "GST", value: COMPANY.gst },
-  ],
+  identifier: publicIdentifiers.map(({ label, value }) => ({
+    "@type": "PropertyValue",
+    name: label,
+    value,
+  })),
   description:
     "GOPU Exports is a Hyderabad-based Indian agricultural export company supplying spices, rice and selected food products to international importers, distributors and B2B buyers.",
   address: {
@@ -99,7 +99,12 @@ const organizationJsonLd = {
       availableLanguage: ["English"],
     },
   ],
-  // Add sameAs only after ownership of the official profile URLs is verified.
+  // Official company accounts and the verified supplier profile that links back here.
+  sameAs: [
+    COMPANY.social.linkedin,
+    COMPANY.social.instagram,
+    "https://www.tridge.com/trade-hub/companies/onpsQwaBbDpNeRNDUEDR447aKxtqTq7daKuCF4",
+  ].filter(Boolean),
 };
 
 export default function RootLayout({

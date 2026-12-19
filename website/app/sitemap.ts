@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { catalogueImages } from "@/lib/catalogueImages";
 import { getPublicProducts } from "@/lib/publicCatalogue";
 import { getPublicGalleryImages } from "@/lib/publicGallery";
 
@@ -25,7 +26,7 @@ const STATIC_LAST_MODIFIED: Record<string, string> = {
   "/blog": "2026-10-09",
   "/company-verification": COMPANY_VERIFICATION_REVISED,
   "/certifications": COMPANY_VERIFICATION_REVISED,
-  "/contact": BUYER_INTENT_REVISED,
+  "/contact": "2026-12-18",
   "/shipping-policy": BUYER_INTENT_REVISED,
 };
 
@@ -98,6 +99,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const productRoutes: MetadataRoute.Sitemap = products.map(product => ({
     url: BASE_URL + "/products/" + product.slug,
+    images: catalogueImages(product.image),
     lastModified: productLastModified(product.slug, product.updatedAt),
     changeFrequency: "weekly",
     priority: ["red-chilli", "turmeric-powder", "red-chilli-powder"].includes(product.slug) ? 0.9 : 0.7,
