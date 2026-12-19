@@ -482,3 +482,26 @@ assert.match(fs.readFileSync("app/contact/page.tsx", "utf8"), /getPublicProducts
   assert.deepEqual(JSON.parse(JSON.stringify(groups)), [{ category: "Spices", products: ["Black Pepper"] }, { category: "Millets", products: ["Finger Millet", "Pearl Millet"] }]);
 }
 console.log("Enquiry product list checks passed");
+
+// Product image discovery never includes signed, third-party or private files.
+{
+  const code = ts.transpileModule(fs.readFileSync("lib/catalogueImages.ts", "utf8"), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  const exports = {};
+  const origin = "https://gopuexports.com";
+  vm.runInNewContext(code, { exports, URL, require: () => ({ SITE_URL: origin }) });
+  const images = exports.catalogueImages;
+  const cdn = "https://fqepkwnjdlmauskofafd.supabase.co/storage/v1/object/public/products/";
+  assert.equal(images("/products/rice.webp")[0], origin + "/products/rice.webp");
+  assert.equal(images(cdn + "whole.jpg")[0], cdn + "whole.jpg");
+  assert.equal(images("/products/rice&spices.png")[0], origin + "/products/rice&amp;spices.png");
+  for (const bad of [undefined, "", "https://[", "//other.example/products/a.jpg",
+    "/admin/file.jpg", "/products/../private/a.jpg", cdn + "a.jpeg?token=test",
+    cdn.replace("/public/", "/sign/") + "a.jpeg"]) assert.equal(images(bad), undefined);
+  assert.ok(sitemapSource.includes("images: catalogueImages(product.image)"));
+  const layout = fs.readFileSync("app/layout.tsx", "utf8");
+  assert.ok(layout.includes("identifier: publicIdentifiers.map"));
+  assert.match(layout, /sameAs:[\s\S]*COMPANY\.social\.linkedin[\s\S]*COMPANY\.social\.instagram/);
+}
+console.log("Catalogue image and company identity checks passed");
