@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { GUIDE_SLUGS, TRANSLATIONS, guidePath } from "@/lib/importGuides";
 import { IMPORT_GUIDES } from "@/lib/buyerGuides";
 import { catalogueImages } from "@/lib/catalogueImages";
 import { getPublicProducts } from "@/lib/publicCatalogue";
@@ -75,11 +76,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const resourceRoutes: MetadataRoute.Sitemap = EXPORT_OPERATION_PAGES.map((page) => ({
     url: `${BASE_URL}/resources/${page.slug}`,
-    lastModified: ["export-enquiry-support", "bulk-orders", "global-supply-network"].includes(page.slug) ? CONTENT_REVISED : undefined,
+    lastModified: page.slug === "packaging-standards"
+      ? IMPORT_GUIDES_REVISED
+      : ["export-enquiry-support", "bulk-orders", "global-supply-network"].includes(page.slug) ? CONTENT_REVISED : undefined,
 
     changeFrequency: "monthly",
     priority: 0.65,
   }));
+
+  const translatedRoutes: MetadataRoute.Sitemap = GUIDE_SLUGS.flatMap(slug =>
+    TRANSLATIONS.map(lang => ({
+      url: BASE_URL + guidePath(slug, lang),
+      lastModified: IMPORT_GUIDES_REVISED,
+    })),
+  );
 
   const categoryRoutes: MetadataRoute.Sitemap = CATEGORY_LANDING_PAGES.map((page) => ({
     url: `${BASE_URL}/export/${page.slug}`,
@@ -117,6 +127,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     }));
 
-  return [...staticRoutes, ...galleryRoutes, ...categoryRoutes, ...resourceRoutes, ...productRoutes, ...blogRoutes];
+  return [...staticRoutes, ...galleryRoutes, ...categoryRoutes, ...translatedRoutes, ...resourceRoutes, ...productRoutes, ...blogRoutes];
 }
 

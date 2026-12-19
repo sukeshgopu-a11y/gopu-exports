@@ -114,6 +114,15 @@ export default async function BlogPostPage({ params }: Props) {
           {post.title}
         </h1>
         {post.excerpt && <p className="mt-5 text-[18px] leading-8 text-[#64748B]">{post.excerpt}</p>}
+        {post.slug === "indian-millets-export-types-uses-global-demand" && (
+          <aside className="mt-6 rounded-xl border border-[#BDDCE3] bg-[#EFF9FB] p-5">
+            <h2 className="text-xl font-bold">Buying millet from India?</h2>
+            <p className="mt-2 leading-7 text-slate-700">For flour, compare the yield of cleaned bajra or ragi after milling. For ready-to-cook foxtail millet, check how much hull remains. A tonne of whole grain and a tonne of dehulled grain give different usable weights.</p>
+            <Link href="/export/millet-suppliers-india#compare" className="mt-3 inline-block font-bold text-[#075C70] underline underline-offset-4">
+              Compare millet grades, calculate pack quantities and request a quote
+            </Link>
+          </aside>
+        )}
         <div className="relative mt-10 h-[420px] overflow-hidden rounded-2xl border border-[#D9E2EC] bg-white">
           <Image src={post.image || DEFAULT_BLOG_IMAGE} alt={post.title} fill sizes="(max-width: 896px) 100vw, 832px" className="object-cover" />
         </div>
