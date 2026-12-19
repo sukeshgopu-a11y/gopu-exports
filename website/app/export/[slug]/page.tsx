@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import ImportComparison, { GuideLanguages } from "@/components/ImportComparison";
+import { isGuide, guideAlternates } from "@/lib/importGuides";
 import { publicMetadata } from "@/lib/seo";
 import { formatCommercialMoq } from "@/lib/moq";
 import { getPublicProducts } from "@/lib/publicCatalogue";
@@ -27,7 +29,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const title = slug === HYDERABAD_EXPORT_SLUG ? HYDERABAD_EXPORT_TITLE : page.title;
   const description = slug === HYDERABAD_EXPORT_SLUG ? HYDERABAD_EXPORT_DESCRIPTION : page.description;
-  return publicMetadata(title, description, `/export/${page.slug}`);
+  const meta = publicMetadata(title, description, `/export/${page.slug}`);
+  return isGuide(slug) ? { ...meta, alternates: guideAlternates(slug, "en") } : meta;
 }
 
 export default async function ExportCategoryPage({ params }: Props) {
@@ -61,6 +64,8 @@ export default async function ExportCategoryPage({ params }: Props) {
             {displayTitle}
           </h1>
           <p className="mt-5 max-w-3xl text-[17px] leading-8 text-[#64748B]">{displayDescription}</p>
+          {isGuide(slug) && <GuideLanguages slug={slug} lang="en" />}
+          {isGuide(slug) && <a href="#compare" className="mt-5 inline-block text-sm font-semibold text-[#075C70] underline underline-offset-4">Compare specifications and calculate pack quantities ↓</a>}
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/contact" className="rounded-lg bg-[#0E7490] px-6 py-3.5 text-[13px] font-bold text-white">
               REQUEST EXPORT QUOTE
@@ -79,6 +84,8 @@ export default async function ExportCategoryPage({ params }: Props) {
         <nav aria-label="Breadcrumb" className="mb-8 flex flex-wrap gap-2 text-sm text-[#475569]"><Link href="/">Home</Link><span>/</span><Link href="/products">Export products</Link><span>/</span><span aria-current="page">{displayTitle}</span></nav>
         {page.relatedGuides && <nav aria-label="Related export guides" className="mb-6 flex flex-wrap gap-4">{page.relatedGuides.map(guide => <Link key={guide.href} href={guide.href} className="font-semibold text-[#0E7490] underline underline-offset-4">{guide.title}</Link>)}</nav>}
         {relatedProducts.length > 0 && <div className="mb-8"><h2 className="text-2xl font-bold">Explore the products</h2><div className="mt-4 flex flex-wrap gap-3">{relatedProducts.map((product) => <Link key={product.slug} href={`/products/${product.slug}`} className="rounded-lg border border-[#D9E2EC] bg-white px-5 py-3 font-bold text-[#0E7490]">{product.title} →</Link>)}</div></div>}
+
+        {isGuide(slug) && <ImportComparison slug={slug} lang="en" catalogue={catalogue} />}
 
         {isHyderabadExportPage && (
           <div className="mb-8 grid gap-5 rounded-2xl border border-[#C7E7EC] bg-[#F0FBFC] p-7 md:grid-cols-[1.4fr_1fr] md:items-start">

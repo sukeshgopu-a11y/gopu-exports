@@ -545,3 +545,49 @@ console.log("Catalogue image and company identity checks passed");
   }
   console.log("Public product discovery, market links and exact editorial replacements passed");
 }
+
+{
+  const { GUIDE_SLUGS, TRANSLATIONS, IMPORT_COMPARISONS, guidePath, guideAlternates, isGuide, isTranslation } = load("lib/importGuides.ts");
+  const paths = new Set();
+  const titles = new Set();
+  const descriptions = new Set();
+  for (const slug of GUIDE_SLUGS) {
+    assert.ok(isGuide(slug));
+    const english = guideAlternates(slug, "en");
+    assert.equal(english.languages["x-default"], english.canonical);
+    assert.deepEqual(Object.keys(english.languages).sort(), ["ar", "en", "es", "pt-BR", "x-default"]);
+    for (const lang of ["en", ...TRANSLATIONS]) {
+      const { canonical, languages } = guideAlternates(slug, lang);
+      assert.equal(canonical, guidePath(slug, lang));
+      assert.deepEqual(languages, english.languages);
+      assert.ok(Object.values(languages).includes(canonical));
+      paths.add(canonical);
+      const guide = IMPORT_COMPARISONS[lang][slug];
+      titles.add(guide.title);
+      descriptions.add(guide.desc);
+      assert.deepEqual(guide.rows.map(r => r.slug), IMPORT_COMPARISONS.en[slug].rows.map(r => r.slug));
+      for (const row of guide.rows) {
+        assert.ok(productEditorial[row.slug], row.slug);
+        assert.ok(row.use.length > 20 && row.spec.length > 25);
+      }
+    }
+  }
+  assert.equal(paths.size, 12);
+  assert.equal(titles.size, paths.size);
+  assert.equal(descriptions.size, paths.size);
+  assert.equal(isGuide("constructor"), false);
+  assert.equal(isTranslation("en"), false);
+  assert.equal(isTranslation("unknown"), false);
+  assert.match(sitemapSource, /\.\.\.translatedRoutes/);
+  const { packCount } = load("lib/packCount.ts");
+  for (const [kg, grams, full, left] of [["1000", "25000", 40, 0], ["1000", "500", 2000, 0], ["١٠", "٣٠٠٠", 3, 1000], ["1", "25000", 0, 1000]]) {
+    const result = packCount(kg, grams);
+    assert.equal(result.full, full);
+    assert.equal(result.remaining, left);
+  }
+  for (const invalid of ["", "0", "-1", "1.25", "1e3", "1,000", "1234567890"]) {
+    assert.equal(packCount(invalid, "500"), null);
+    assert.equal(packCount("1000", invalid), null);
+  }
+  console.log("International guides, reciprocal alternates and pack calculations passed");
+}

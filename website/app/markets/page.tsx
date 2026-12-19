@@ -1,5 +1,6 @@
 import { publicMetadata } from "@/lib/seo";
 import Link from "next/link";
+import { GUIDE_SLUGS, LABELS, LANGUAGES, TRANSLATIONS, guidePath } from "@/lib/importGuides";
 
 export const metadata = publicMetadata(
   "Import Indian Rice & Spices by Destination",
@@ -164,6 +165,20 @@ export default function MarketsPage() {
               <Link className="underline underline-offset-4" href="/resources/bulk-orders">Plan a bulk order</Link>
               <Link className="underline underline-offset-4" href="/resources/documentation-support">Check export documents</Link>
               <Link className="underline underline-offset-4" href="/resources/logistics-shipping">Review freight options</Link>
+            </nav>
+            <nav aria-label="Import guides by language" className="mt-6 grid gap-4 sm:grid-cols-3">
+              {TRANSLATIONS.map(lang => (
+                <div key={lang} lang={LANGUAGES[lang].tag} dir={lang === "ar" ? "rtl" : "ltr"}
+                  className="rounded-xl border border-slate-200 bg-white p-4">
+                  <h3 className="font-bold">{LANGUAGES[lang].name}</h3>
+                  <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold text-[#075C70]">
+                    {GUIDE_SLUGS.map((slug, i) => (
+                      <Link key={slug} href={guidePath(slug, lang)} hrefLang={LANGUAGES[lang].tag} prefetch={false}
+                        className="underline underline-offset-4">{LABELS[lang].products[i]}</Link>
+                    ))}
+                  </div>
+                </div>
+              ))}
             </nav>
           </div>
 

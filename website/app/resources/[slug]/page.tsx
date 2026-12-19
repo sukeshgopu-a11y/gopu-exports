@@ -1,4 +1,6 @@
 import Link from "next/link";
+import PackCount from "@/components/PackCount";
+import { LABELS } from "@/lib/importGuides";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { publicMetadata } from "@/lib/seo";
@@ -17,6 +19,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = getExportOperationPage(slug);
   if (!page) return {};
 
+  if (slug === "packaging-standards") {
+    return publicMetadata("Export Packaging for Rice, Spices & Millets",
+      "Compare bulk bags and retail packs for Indian rice, spices and millets. Calculate pack counts and check labels, liners and cartons before ordering.",
+      "/resources/packaging-standards");
+  }
   return publicMetadata(`${page.title} | Export Buyer Resources`, page.description, `/resources/${page.slug}`);
 }
 
@@ -59,6 +66,23 @@ export default async function ResourceDetailPage({ params }: Props) {
               </div>
             </div>
 
+            {slug === "packaging-standards" && (
+              <section className="mt-10">
+                <h2 className="text-2xl font-bold">How many bags or retail packs do you need?</h2>
+                <p className="mt-3 leading-7 text-slate-700">
+                  One metric tonne is 1,000 kg. It fills 40 bags of 25 kg each or 2,000 packs of 500 g each.
+                  For a retail order, divide the pack count by the number of packs in each carton.
+                  For example, 2,000 packs at 20 per carton need 100 cartons.
+                </p>
+                <PackCount labels={LABELS.en} />
+                <h2 className="mt-8 text-2xl font-bold">What to include in your packing request</h2>
+                <ul className="mt-4 list-disc space-y-3 ps-5 leading-7 text-slate-700">
+                  <li><Link className="font-semibold text-[#075C70] underline" href="/export/rice-exporters-from-india#compare">Rice</Link> — specify net bag weight, bag material, liner, closure and any printing on the sacks. Ask for the gross weight including packing.</li>
+                  <li><Link className="font-semibold text-[#075C70] underline" href="/export/spice-exporters-from-india#compare">Spices</Link> — identify whole or ground spice, the barrier needed for moisture and aroma, pouch size and how many units fit a carton.</li>
+                  <li><Link className="font-semibold text-[#075C70] underline" href="/export/millet-suppliers-india#compare">Millets</Link> — state whether the grain is whole or dehulled, how the pack should be sealed and whether each bag needs a lot code.</li>
+                </ul>
+              </section>
+            )}
             <div className="mt-10 space-y-10">
               {page.sections.map((section) => (
                 <section key={section.heading} id={section.heading.toLowerCase().replace(/[^a-z0-9]+/g, "-")}>
