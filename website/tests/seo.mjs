@@ -42,7 +42,7 @@ const productsGridSource = fs.readFileSync("components/ProductsGrid.tsx", "utf8"
 assert.ok(productsPageSource.includes("ProductsGrid"), "Product catalogue page should render the product grid");
 assert.ok(productsGridSource.includes("formatCommercialMoq(product)"), "Product catalogue cards should use the shared MOQ formatter");
 assert.ok(sitemapSource.includes('"/products": "2026-11-22"'), "Product catalogue sitemap lastModified should reflect the 22 Nov 2026 MOQ card update");
-assert.match(sitemapSource, /const PRODUCT_TEMPLATE_REVISED = "2026-11-22"/, "Product sitemap lastModified should reflect the 22 Nov 2026 MOQ wording correction");
+assert.match(sitemapSource, /const PRODUCT_TEMPLATE_REVISED = "2026-12-19"/, "Product sitemap lastModified should reflect the public guide and catalogue links");
 assert.match(sitemapSource, /const CATEGORY_TEMPLATE_REVISED = "2026-11-22"/, "Product-category sitemap lastModified should reflect the 22 Nov 2026 MOQ wording correction");
 assert.match(sitemapSource, /page\.productCategory\s*\? CATEGORY_TEMPLATE_REVISED/, "Category pages with product cards should use the category-template revision date");
 
@@ -95,7 +95,7 @@ assert.equal(new Set(descriptions).size, targeted.length, "Every buyer-intent de
 for (const snippet of descriptions) assert.ok(snippet.length >= 80 && snippet.length <= 160, snippet);
 assert.match(homePage, /Indian Rice, Spices &amp; Agricultural Exports/);
 assert.match(productsPageSource, /initialProducts=\{cardProducts\}/, "Do not serialize full catalogue records with the grid");
-assert.match(sitemapSource, /PRIORITY_PRODUCT_SLUGS\.has\(slug\)/);
+assert.match(sitemapSource, /PRIORITY_PRODUCT_SLUGS\.has\(product\.slug\)/);
 console.log("Buyer-intent metadata, sitemap and catalogue payload checks passed");
 
 const { captureLead, retryCrmAcknowledgement } = load('lib/leadCapture.ts');
@@ -505,3 +505,43 @@ console.log("Enquiry product list checks passed");
   assert.match(layout, /sameAs:[\s\S]*COMPANY\.social\.linkedin[\s\S]*COMPANY\.social\.instagram/);
 }
 console.log("Catalogue image and company identity checks passed");
+
+{
+  const { relatedProducts, IMPORT_GUIDES, PRODUCT_GUIDES } = load("lib/buyerGuides.ts");
+  const publicRice = ["a", "b", "c", "d", "e"].map(slug => ({ slug, category: "Rice & Grains" }));
+  const catalogue = [...publicRice, { slug: "spice", category: "Spices" }];
+  const slugs = item => Array.from(relatedProducts(item, catalogue), p => p.slug);
+  assert.deepEqual(slugs(publicRice[3]), ["e", "a", "b"]);
+  assert.deepEqual(slugs({ ...publicRice[0], related: ["hidden", "a", "c"] }), ["c"]);
+  assert.deepEqual(slugs({ ...publicRice[0], related: ["hidden"] }), []);
+  assert.deepEqual(slugs(catalogue.at(-1)), []);
+  assert.equal(PRODUCT_GUIDES.Millets.href, "/export/millet-suppliers-india");
+  assert.ok(IMPORT_GUIDES["indian-millets-export-types-uses-global-demand"].some(g => g.href === PRODUCT_GUIDES.Millets.href));
+  assert.ok(sitemapSource.includes('"/markets": IMPORT_GUIDES_REVISED'));
+  assert.ok(sitemapSource.includes("latestRevision(PRODUCT_TEMPLATE_REVISED, product.updatedAt)"));
+  const markets = fs.readFileSync("app/markets/page.tsx", "utf8");
+  assert.ok(markets.includes("href={MARKET_PRODUCTS[p]}"));
+  assert.equal((markets.match(/flag: "/g) || []).length, 16);
+  const js = ts.transpileModule(fs.readFileSync("lib/publicProductCopy.ts", "utf8"), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
+  }).outputText;
+  const exports = {};
+  vm.runInNewContext(js, { exports, require: path => {
+    assert.equal(path, "./productEditorial.json");
+    return productEditorial;
+  } });
+  for (const field of ["description", "metaDescription"]) {
+    const revised = Object.entries(productEditorial).filter(([, entry]) => typeof entry[field]?.previousAfter === "string");
+    assert.ok(revised.length >= (field === "description" ? 37 : 29));
+    assert.equal(new Set(revised.map(([, entry]) => entry[field].after)).size, revised.length);
+    for (const [slug, entry] of revised) {
+      const { before, previousAfter, after } = entry[field];
+      const render = value => exports.cleanPublicProduct({ slug, [field]: value })[field];
+      assert.equal(render(before), after, slug);
+      assert.equal(render(previousAfter), after, slug);
+      assert.equal(render("Custom copy from the editor"), "Custom copy from the editor", slug);
+      if (field === "metaDescription") assert.ok(after.length >= 80 && after.length <= 160, slug);
+    }
+  }
+  console.log("Public product discovery, market links and exact editorial replacements passed");
+}

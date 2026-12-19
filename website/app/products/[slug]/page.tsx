@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ArrowRight, CheckCircle2, ClipboardCheck, FileText, PackageCheck, Ship } from "lucide-react";
 import { getPublicProducts } from "@/lib/publicCatalogue";
+import { PRODUCT_GUIDES, relatedProducts } from "@/lib/buyerGuides";
 import { formatCommercialMoq } from "@/lib/moq";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { buildPublicSpecificationGroups, hsDisplayLabel } from "@/lib/publicSpecifications";
@@ -143,8 +144,8 @@ export default async function ProductDetailsPage({ params }: Props) {
 
   const isFreshPotato = product.slug === "fresh-potato";
 
-  const relatedSlugs = new Set(product.related ?? []);
-  const related = (await getPublicProducts()).filter(item => relatedSlugs.has(item.slug));
+  const related = relatedProducts(product, await getPublicProducts());
+  const guide = PRODUCT_GUIDES[product.category] ?? { href: "/resources/bulk-orders", label: "Plan packing and quantities for a bulk order" };
   const specs = product.specs ?? [];
   const benefits = product.benefits ?? [];
   const applications = product.applications ?? [];
@@ -207,6 +208,9 @@ export default async function ProductDetailsPage({ params }: Props) {
                 </h1>
                 {product.tagline && <p className="mt-3 text-[18px] italic text-[#64748B]">{product.tagline}</p>}
                 {product.description && <p className="mt-6 max-w-3xl text-[15px] leading-[1.9] text-[#475569]">{product.description}</p>}
+                <Link href={guide.href} className="mt-4 inline-block text-sm font-semibold text-[#095B71] underline underline-offset-4">
+                  {guide.label}
+                </Link>
               </div>
 
               <div className="mt-8 grid gap-3 sm:grid-cols-3">

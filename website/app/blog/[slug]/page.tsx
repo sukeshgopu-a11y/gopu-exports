@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { publicMetadata, editorialSearchTitle } from "@/lib/seo";
+import { IMPORT_GUIDES } from "@/lib/buyerGuides";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import Image from "next/image";
 import Link from "next/link";
@@ -18,6 +19,7 @@ const RICE_GUIDE = { href: "/export/rice-exporters-from-india", label: "Compare 
 const SPICE_GUIDE = { href: "/export/spice-exporters-from-india", label: "Browse Indian whole spices for import" };
 const POWDER_GUIDE = { href: "/export/spice-powder-exporter-india", label: "Review spice powder and blend requirements" };
 const RELATED_BUYER_GUIDES: Record<string, { href: string; label: string }[]> = {
+  ...IMPORT_GUIDES,
   "rice-spice-import-checklist-2026": [RICE_GUIDE, SPICE_GUIDE],
   "rice-export-from-india-varieties-packaging-buyer-checklist": [RICE_GUIDE],
   "how-to-import-indian-spices-in-bulk": [SPICE_GUIDE, POWDER_GUIDE],
@@ -48,7 +50,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!post) notFound();
 
   const title = editorialSearchTitle(post.metaTitle || post.title);
-  const description = post.metaDescription || post.excerpt || "GOPU Exports article.";
+  const original = post.metaDescription || post.excerpt || "GOPU Exports article.";
+  const description = slug === "indian-millets-export-types-uses-global-demand" &&
+    original === "Explore Indian millets for export, including types, uses, quality parameters, packing, and buyer enquiry details."
+    ? "Which Indian millet fits your product? Compare bajra, ragi and foxtail millet by food use, grain form and quality checks before requesting a bulk quote."
+    : original;
   const metadata = publicMetadata(title, description, `/blog/${post.slug}`);
   return {
     ...metadata,
