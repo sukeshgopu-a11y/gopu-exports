@@ -26,7 +26,7 @@ export const EXPORT_OPERATION_PAGES: ExportOperationPage[] = [
   {
     slug: "packaging-standards",
     title: "Packaging Standards",
-    description: "Export packaging considerations for rice, spices, pulses, millets, fruits, vegetables, and processed agri products.",
+    description: "Export packaging considerations for rice, red chilli, turmeric, pulses, fruits, vegetables, and processed agri products.",
     keywords: ["export packaging standards", "spice packaging India", "rice export packaging"],
     sections: [
       { heading: "Commodity-specific packing", body: "Dry commodities usually require moisture-conscious sacks, cartons, liners, or vacuum options. Fresh produce needs handling plans that consider ventilation, carton strength, and transit duration." },
@@ -86,7 +86,7 @@ export const EXPORT_OPERATION_PAGES: ExportOperationPage[] = [
   {
     slug: "buyer-faq",
     title: "Buyer FAQ",
-    description: "Common questions from international buyers importing rice, spices, millets, pulses, fruits, vegetables, and Indian agri commodities.",
+    description: "Common questions from international buyers importing rice, red chilli, turmeric, other spices, pulses, fruits, vegetables, and Indian agri commodities.",
     keywords: ["Indian agri exporter FAQ", "bulk food import questions", "GOPU Exports buyer questions"],
     sections: [
       { heading: "Starting an enquiry", body: "Share product name, quantity, destination country, packing preference, target delivery timeline, and any inspection or document requirements." },
@@ -134,7 +134,7 @@ export const EXPORT_OPERATION_PAGES: ExportOperationPage[] = [
     description: "How GOPU Exports approaches export supply across Indian agricultural product categories.",
     keywords: ["Indian agricultural supply network", "global food supply India", "agricultural exporter India"],
     sections: [
-      { heading: "Category-led export supply", body: "Export supply is organized around practical categories including rice, millets, spices, pulses, fruits, vegetables, and selected processed agricultural products." },
+      { heading: "Category-led export supply", body: "Export supply is organized around practical categories including rice, red chilli, turmeric, other spices, pulses, fruits, vegetables, and selected processed agricultural products." },
       { heading: "Indian supply chain", body: "Our export supply process checks product availability, packing readiness, inspection expectations, and communication discipline." },
       { heading: "Buyer fit", body: "The strongest results come when product choice, quality level, packing, documentation, and budget are aligned early." },
     ],

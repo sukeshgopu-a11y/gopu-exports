@@ -36,12 +36,12 @@ const featuredPriority = homePage.match(/const priority = \[([^\]]+)\]/)?.[1] ??
 assert.match(featuredPriority, /"basmati-1121-rice"/, "Homepage featured products should include 1121 Basmati Rice");
 assert.doesNotMatch(featuredPriority, /"basmati-rice"/, "Homepage should not substitute generic Basmati Rice for the priority 1121 product");
 const sitemapSource = fs.readFileSync("app/sitemap.ts", "utf8");
-assert.match(sitemapSource, /"": BUYER_INTENT_REVISED/, "Homepage sitemap date must reflect the buyer-intent revision");
+assert.match(sitemapSource, /"": IMPORT_GUIDES_REVISED/, "Homepage date must reflect current rice and spice focus");
 const productsPageSource = fs.readFileSync("app/products/page.tsx", "utf8");
 const productsGridSource = fs.readFileSync("components/ProductsGrid.tsx", "utf8");
 assert.ok(productsPageSource.includes("ProductsGrid"), "Product catalogue page should render the product grid");
 assert.ok(productsGridSource.includes("formatCommercialMoq(product)"), "Product catalogue cards should use the shared MOQ formatter");
-assert.ok(sitemapSource.includes('"/products": "2026-11-22"'), "Product catalogue sitemap lastModified should reflect the 22 Nov 2026 MOQ card update");
+assert.ok(sitemapSource.includes('"/products": IMPORT_GUIDES_REVISED'), "Product catalogue sitemap must reflect the current range");
 assert.match(sitemapSource, /const PRODUCT_TEMPLATE_REVISED = "2026-12-19"/, "Product sitemap lastModified should reflect the public guide and catalogue links");
 assert.match(sitemapSource, /const CATEGORY_TEMPLATE_REVISED = "2026-11-22"/, "Product-category sitemap lastModified should reflect the 22 Nov 2026 MOQ wording correction");
 assert.match(sitemapSource, /page\.productCategory\s*\? CATEGORY_TEMPLATE_REVISED/, "Category pages with product cards should use the category-template revision date");
@@ -93,7 +93,7 @@ const targeted = ["basmati-1121-rice", "basmati-rice", "non-basmati-rice", "sona
 const descriptions = targeted.map(slug => productEditorial[slug].metaDescription.after);
 assert.equal(new Set(descriptions).size, targeted.length, "Every buyer-intent description should be unique");
 for (const snippet of descriptions) assert.ok(snippet.length >= 80 && snippet.length <= 160, snippet);
-assert.match(homePage, /Indian Rice, Spices &amp; Agricultural Exports/);
+assert.match(homePage, /Indian Rice, Red Chilli &amp; Turmeric Exports/);
 assert.match(productsPageSource, /initialProducts=\{cardProducts\}/, "Do not serialize full catalogue records with the grid");
 assert.match(sitemapSource, /PRIORITY_PRODUCT_SLUGS\.has\(product\.slug\)/);
 console.log("Buyer-intent metadata, sitemap and catalogue payload checks passed");
@@ -406,6 +406,26 @@ function mockPublicCatalogue({ details = [], visibility = [], frameworkError } =
   });
   return { load: exports.getPublicProducts, calls };
 }
+{
+  const sample = [
+    { slug: "pearl-millet", title: "Pearl Millet", category: "Millets" },
+    { slug: "finger-millet", title: "Finger Millet", category: "Millets" },
+    { slug: "foxtail-millet", title: "Foxtail Millet", category: "Millets" },
+    { slug: "new-grain", title: "Bajra", category: "Grains" },
+    { slug: "red-chilli", title: "Red Chilli", category: "Spices" },
+    { slug: "turmeric-fingers", title: "Turmeric Fingers", category: "Spices" },
+    { slug: "basmati-1121-rice", title: "1121 Basmati Rice", category: "Rice & Grains" },
+  ];
+  const { load: get } = mockPublicCatalogue({ details: [{ data: sample, error: null, status: 200 }], visibility: [sample] });
+  assert.equal((await get()).map(p => p.slug).join(","), "red-chilli,turmeric-fingers,basmati-1121-rice");
+  for (const path of ["app/page.tsx","app/products/page.tsx","components/ProductsGrid.tsx","components/Footer.tsx","lib/exportOperationPages.ts","lib/categoryLandingPages.ts","lib/importGuides.ts","app/gopu-exports-catalogue.pdf/route.ts","app/sitemap.ts"]) {
+    assert.doesNotMatch(fs.readFileSync(path, "utf8"), /millet|bajra|foxtail|milheto|الدخن|\bmijo\b/i, path);
+  }
+  const contact = fs.readFileSync("app/contact/page.tsx", "utf8");
+  assert.match(contact, /PRODUCTS\.filter\(inPublicRange\)/);
+  assert.match(contact, /!isRetiredProduct\(params.product\)/);
+  console.log("Public product scope and enquiry fallback passed");
+}
 const timeoutError = Object.assign(new Error('mock timeout'), { name: 'TimeoutError' });
 const serverError = { error: { message: 'mock upstream' }, status: 503 };
 for (const scenario of [{ details: [serverError] }, { details: [timeoutError] }, { visibility: [timeoutError] }, { visibility: [503] }]) {
@@ -515,8 +535,9 @@ console.log("Catalogue image and company identity checks passed");
   assert.deepEqual(slugs({ ...publicRice[0], related: ["hidden", "a", "c"] }), ["c"]);
   assert.deepEqual(slugs({ ...publicRice[0], related: ["hidden"] }), []);
   assert.deepEqual(slugs(catalogue.at(-1)), []);
-  assert.equal(PRODUCT_GUIDES.Millets.href, "/export/millet-suppliers-india");
-  assert.ok(IMPORT_GUIDES["indian-millets-export-types-uses-global-demand"].some(g => g.href === PRODUCT_GUIDES.Millets.href));
+  assert.equal(PRODUCT_GUIDES.Millets, undefined);
+  assert.equal(IMPORT_GUIDES["indian-millets-export-types-uses-global-demand"], undefined);
+  assert.equal(PRODUCT_GUIDES.Spices.href, "/export/spice-exporters-from-india");
   assert.ok(sitemapSource.includes('"/markets": IMPORT_GUIDES_REVISED'));
   assert.ok(sitemapSource.includes("latestRevision(PRODUCT_TEMPLATE_REVISED, product.updatedAt)"));
   const markets = fs.readFileSync("app/markets/page.tsx", "utf8");
@@ -572,7 +593,8 @@ console.log("Catalogue image and company identity checks passed");
       }
     }
   }
-  assert.equal(paths.size, 12);
+  assert.equal(paths.size, 8);
+  assert.equal(isGuide("millet-suppliers-india"), false);
   assert.equal(titles.size, paths.size);
   assert.equal(descriptions.size, paths.size);
   assert.equal(isGuide("constructor"), false);

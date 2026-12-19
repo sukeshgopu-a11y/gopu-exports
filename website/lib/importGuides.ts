@@ -1,4 +1,4 @@
-export const GUIDE_SLUGS = ["rice-exporters-from-india","spice-exporters-from-india","millet-suppliers-india"] as const;
+export const GUIDE_SLUGS = ["rice-exporters-from-india","spice-exporters-from-india"] as const;
 export const TRANSLATIONS = ["ar", "es", "pt-br"] as const;
 export type GuideSlug = typeof GUIDE_SLUGS[number];
 export type Translation = typeof TRANSLATIONS[number];
@@ -55,8 +55,7 @@ export const LABELS = {
     also: "Other buying guides",
     products: [
       "Rice",
-      "Spices",
-      "Millets"
+      "Spices"
     ],
     email: "Email our export team",
     otherLang: "",
@@ -82,8 +81,7 @@ export const LABELS = {
     also: "أدلة استيراد أخرى",
     products: [
       "الأرز",
-      "التوابل",
-      "الدخن"
+      "التوابل"
     ],
     email: "راسل فريق التصدير",
     otherLang: "نموذج الطلب والمراسلات باللغة الإنجليزية.",
@@ -109,8 +107,7 @@ export const LABELS = {
     also: "Otras guías de importación",
     products: [
       "Arroz",
-      "Especias",
-      "Mijo"
+      "Especias"
     ],
     email: "Escribir al equipo de exportación",
     otherLang: "El formulario y la atención comercial están en inglés.",
@@ -136,8 +133,7 @@ export const LABELS = {
     also: "Outros guias de importação",
     products: [
       "Arroz",
-      "Especiarias",
-      "Milhetos"
+      "Especiarias"
     ],
     email: "Enviar e-mail à equipe de exportação",
     otherLang: "O formulário e o atendimento comercial são em inglês.",
@@ -210,31 +206,6 @@ export const IMPORT_COMPARISONS: Record<Language, Record<GuideSlug, Guide>> = {
         }
       ],
       note: "If a test report is needed, agree on the sample, test method, laboratory and who covers the fee. Match the report’s batch number to the lot offered before accepting it."
-    },
-    "millet-suppliers-india": {
-      title: "Compare Indian millets for bulk import",
-      desc: "Identify the grain and the processing stage before comparing prices per tonne.",
-      rows: [
-        {
-          slug: "pearl-millet",
-          name: "Pearl millet (bajra)",
-          use: "For flour milling, compare cleaned whole grain by size and uniformity.",
-          spec: "Specify moisture, damaged kernels and foreign matter limits. For flour, include grind and milling date."
-        },
-        {
-          slug: "finger-millet",
-          name: "Finger millet (ragi)",
-          use: "For porridge or malt, compare grain colour and the texture of a trial batch.",
-          spec: "Identify the end use, preferred colour and cleaning grade. For milling, state the flour fineness you need."
-        },
-        {
-          slug: "foxtail-millet",
-          name: "Foxtail millet",
-          use: "For ready-to-cook packs, compare dehulled kernels and check texture after cooking.",
-          spec: "Set limits on residual hulls, broken grain and foreign material. State whether retail packs or bulk bags are needed."
-        }
-      ],
-      note: "Whole and dehulled grain can give different yields. To compare the cost per usable kilogram, divide the total sample cost by the weight left after the same cleaning or milling process."
     }
   },
   ar: {
@@ -299,31 +270,6 @@ export const IMPORT_COMPARISONS: Record<Language, Record<GuideSlug, Guide>> = {
         }
       ],
       note: "عند طلب تقرير فحص، اتفق مع المصدّر على العينة وطريقة الفحص والمختبر ومن يتحمل الرسوم. طابق رقم التشغيلة في التقرير مع البضاعة المعروضة."
-    },
-    "millet-suppliers-india": {
-      title: "استيراد الدخن الهندي بالجملة",
-      desc: "قارن الدخن اللؤلؤي (باجرا) والراجي ودخن ذيل الثعلب من الهند. اختر الحبوب الكاملة أو المقشورة وحدّد درجة التنظيف والتعبئة قبل طلب السعر.",
-      rows: [
-        {
-          slug: "pearl-millet",
-          name: "الدخن اللؤلؤي (باجرا)",
-          use: "لإنتاج الدقيق، قارن حجم الحبوب الكاملة المنظفة ومدى تجانسها.",
-          spec: "حدّد حدود الرطوبة والحبوب التالفة والشوائب. وللدقيق اذكر درجة النعومة وتاريخ الطحن المطلوب."
-        },
-        {
-          slug: "finger-millet",
-          name: "دخن الأصابع (راجي)",
-          use: "لتحضير العصيدة أو منتجات الحبوب المستنبتة، قارن لون الحبوب وقوام عينة تجريبية.",
-          spec: "وضّح الاستخدام النهائي واللون ودرجة التنظيف. إذا كنت ستطحن الحبوب، اذكر نعومة الدقيق المطلوبة."
-        },
-        {
-          slug: "foxtail-millet",
-          name: "دخن ذيل الثعلب",
-          use: "للعبوات الجاهزة للطهي، قارن الحبوب المقشورة وافحص القوام بعد الطهي.",
-          spec: "حدّد نسبة القشور المتبقية والحبوب المكسورة والشوائب، واختر بين عبوات التجزئة والأكياس الكبيرة."
-        }
-      ],
-      note: "تختلف كمية الحبوب الصالحة للاستخدام بعد التقشير أو التنظيف. لمقارنة تكلفة الكيلوغرام الصافي، اقسم تكلفة العينة على وزن الحبوب المتبقية بعد تطبيق المعالجة نفسها."
     }
   },
   es: {
@@ -388,31 +334,6 @@ export const IMPORT_COMPARISONS: Record<Language, Record<GuideSlug, Guide>> = {
         }
       ],
       note: "Acuerde cómo se toma la muestra, qué método de análisis se utiliza, qué laboratorio interviene y quién paga el ensayo. Verifique que el número de lote del informe coincida con la oferta."
-    },
-    "millet-suppliers-india": {
-      title: "Mijo indio a granel para importar (bajra y ragi)",
-      desc: "Compare mijo perla, mijo africano y mijo cola de zorro de la India. Elija grano entero o descascarillado y defina el empaque para pedir una cotización.",
-      rows: [
-        {
-          slug: "pearl-millet",
-          name: "Mijo perla (bajra)",
-          use: "Para producir harina, compare el tamaño y la uniformidad del grano entero limpio.",
-          spec: "Indique los límites de humedad, granos dañados e impurezas. Para harina, solicite la finura y la fecha de molienda."
-        },
-        {
-          slug: "finger-millet",
-          name: "Mijo africano (ragi)",
-          use: "Para papillas o malta, compare el color del grano y la textura de una preparación de prueba.",
-          spec: "Especifique el uso, el color y el grado de limpieza. Si va a molerlo, indique la finura deseada."
-        },
-        {
-          slug: "foxtail-millet",
-          name: "Mijo cola de zorro",
-          use: "Para envases listos para cocinar, compare el grano descascarillado y su textura después de la cocción.",
-          spec: "Establezca límites para cáscaras residuales, granos partidos y materias extrañas. Indique si desea envases minoristas o sacos a granel."
-        }
-      ],
-      note: "El rendimiento cambia con el descascarillado. Para comparar el costo por kilogramo aprovechable, divida el costo de cada muestra por el peso que queda tras aplicar el mismo proceso de limpieza o molienda."
     }
   },
   "pt-br": {
@@ -477,31 +398,6 @@ export const IMPORT_COMPARISONS: Record<Language, Record<GuideSlug, Guide>> = {
         }
       ],
       note: "Combine como a amostra será coletada, qual será o método de análise, qual laboratório fará o teste e quem pagará os custos. Confira se o lote do laudo é o mesmo da proposta."
-    },
-    "millet-suppliers-india": {
-      title: "Milheto indiano a granel para importar (bajra e ragi)",
-      desc: "Compare milheto pérola, ragi e painço italiano da Índia para uso alimentar. Escolha grãos inteiros ou descascados e informe a embalagem para cotação.",
-      rows: [
-        {
-          slug: "pearl-millet",
-          name: "Milheto pérola (bajra)",
-          use: "Para produzir farinha, compare o tamanho e a uniformidade dos grãos inteiros limpos.",
-          spec: "Estabeleça limites de umidade, grãos avariados e impurezas. Para farinha, solicite a granulometria e a data de moagem."
-        },
-        {
-          slug: "finger-millet",
-          name: "Milheto dedo (ragi)",
-          use: "Para mingau ou malte, compare a cor do grão e a textura de uma preparação de teste.",
-          spec: "Indique o uso final, a cor desejada e o grau de limpeza. Para moagem, especifique a finura da farinha."
-        },
-        {
-          slug: "foxtail-millet",
-          name: "Painço italiano (foxtail)",
-          use: "Para embalagens de grãos prontos para cozinhar, compare os grãos descascados e a textura após o cozimento.",
-          spec: "Defina limites para cascas residuais, grãos quebrados e matérias estranhas. Informe se prefere embalagens de varejo ou sacos a granel."
-        }
-      ],
-      note: "O rendimento pode mudar com o descascamento. Para comparar o custo por quilo aproveitável, divida o custo da amostra pelo peso restante após o mesmo processo de limpeza ou moagem."
     }
   }
 };

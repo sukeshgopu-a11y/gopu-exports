@@ -229,6 +229,19 @@ export async function getDashboardBlogPosts(supabase: SupabaseClient) {
   return ((data ?? []) as BlogPostRow[]).map(rowToBlogPost);
 }
 
+const retiredArticle = "indian-millets-export-types-uses-global-demand";
+
+function publicArticle(row: BlogPostRow) {
+  const post = rowToBlogPost(row);
+  if (post.slug !== "india-agri-export-outlook-2026-importers") return post;
+  const revise = (text: string) => text.replace("A rice buyer may also evaluate millets, pulses,", "A rice buyer may also evaluate pulses,");
+  return {
+    ...post,
+    content: revise(post.content),
+    sections: post.sections?.map(section => ({ ...section, body: section.body.map(revise) })),
+  };
+}
+
 export async function getPublicBlogPosts() {
   if (!hasPublicSupabaseConfig()) return [];
 
@@ -242,7 +255,7 @@ export async function getPublicBlogPosts() {
     .order("created_at", { ascending: false });
 
   assertBlogTableError(error, "read public blog posts");
-  return ((data ?? []) as BlogPostRow[]).map(rowToBlogPost);
+  return ((data ?? []) as BlogPostRow[]).map(publicArticle).filter(post => post.slug !== retiredArticle);
 }
 
 export async function getPublicBlogPostBySlug(slug: string) {
@@ -250,6 +263,7 @@ export async function getPublicBlogPostBySlug(slug: string) {
 
   const supabase = createPublicClient();
   const normalizedSlug = slugify(slug);
+  if (normalizedSlug === retiredArticle) return null;
   const { data, error } = await supabase
     .from("blog_posts")
     .select("*")
@@ -259,7 +273,7 @@ export async function getPublicBlogPostBySlug(slug: string) {
     .maybeSingle();
 
   assertBlogTableError(error, "read public blog post");
-  return data ? rowToBlogPost(data as BlogPostRow) : null;
+  return data ? publicArticle(data as BlogPostRow) : null;
 }
 
 export async function getDashboardBlogPost(supabase: SupabaseClient, identifier: string) {

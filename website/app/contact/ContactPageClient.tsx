@@ -171,7 +171,7 @@ export default function ContactPageClient({ initialProduct = "", catalogue = fal
   const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() ?? "";
 
   const [form, setForm] = useState(() => {
-    // A product link (e.g. /contact?product=Finger%20Millet) selects that product when it is in the catalogue.
+    // A product link (e.g. /contact?product=Turmeric%20Powder) selects that product when it is in the catalogue.
     const matchedProduct = findCatalogueProduct(productGroups, initialProduct);
     return { ...EMPTY_FORM, product: matchedProduct || (initialProduct ? OTHER : ""), productOther: matchedProduct ? "" : initialProduct, notes: initialProduct && catalogue ? `Please share the product catalogue and quote details for ${initialProduct}.` : "" };
   });

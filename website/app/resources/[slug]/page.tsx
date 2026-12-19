@@ -20,8 +20,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!page) return {};
 
   if (slug === "packaging-standards") {
-    return publicMetadata("Export Packaging for Rice, Spices & Millets",
-      "Compare bulk bags and retail packs for Indian rice, spices and millets. Calculate pack counts and check labels, liners and cartons before ordering.",
+    return publicMetadata("Export Packaging for Rice, Chilli & Turmeric",
+      "Compare bulk bags and retail packs for Indian rice, chilli and turmeric. Calculate pack counts and check labels, liners and cartons before ordering.",
       "/resources/packaging-standards");
   }
   return publicMetadata(`${page.title} | Export Buyer Resources`, page.description, `/resources/${page.slug}`);
@@ -79,7 +79,7 @@ export default async function ResourceDetailPage({ params }: Props) {
                 <ul className="mt-4 list-disc space-y-3 ps-5 leading-7 text-slate-700">
                   <li><Link className="font-semibold text-[#075C70] underline" href="/export/rice-exporters-from-india#compare">Rice</Link> — specify net bag weight, bag material, liner, closure and any printing on the sacks. Ask for the gross weight including packing.</li>
                   <li><Link className="font-semibold text-[#075C70] underline" href="/export/spice-exporters-from-india#compare">Spices</Link> — identify whole or ground spice, the barrier needed for moisture and aroma, pouch size and how many units fit a carton.</li>
-                  <li><Link className="font-semibold text-[#075C70] underline" href="/export/millet-suppliers-india#compare">Millets</Link> — state whether the grain is whole or dehulled, how the pack should be sealed and whether each bag needs a lot code.</li>
+                  <li><Link className="font-semibold text-[#075C70] underline" href="/export/spice-powder-exporter-india">Chilli and turmeric powders</Link> — confirm the net weight of each pouch, the seal and the lot code placement. Share the label language and artwork before printing.</li>
                 </ul>
               </section>
             )}

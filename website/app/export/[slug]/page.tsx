@@ -14,7 +14,7 @@ export const revalidate = 60;
 const HYDERABAD_EXPORT_SLUG = "agricultural-exporter-hyderabad-telangana";
 const HYDERABAD_EXPORT_TITLE = "Spice & Agricultural Exporter in Hyderabad";
 const HYDERABAD_EXPORT_DESCRIPTION =
-  "GOPU Exports is a Hyderabad-based spice and agricultural exporter serving international B2B buyers with red chilli, turmeric, rice and millets from India.";
+  "GOPU Exports is a Hyderabad-based spice and agricultural exporter serving international B2B buyers with rice, red chilli, turmeric and other spices from India.";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -93,7 +93,7 @@ export default async function ExportCategoryPage({ params }: Props) {
               <p className="text-[11px] font-black uppercase tracking-[0.22em] text-[#0E7490]">Hyderabad Head Office</p>
               <h2 className="mt-2 text-[24px] font-black tracking-[-0.03em]">Hyderabad spice and agricultural export desk</h2>
               <p className="mt-3 text-[15px] leading-8 text-[#475569]">
-                International importers can discuss red chilli, turmeric, rice, millets, packing, destination requirements and export quotations with our team in ECIL, Hyderabad. Product availability, specifications and documentation are confirmed for the offered order.
+                International importers can discuss rice, red chilli, turmeric, bulk packing, destination requirements and export quotations with our team in ECIL, Hyderabad. Product availability, specifications and documentation are confirmed for the offered order.
               </p>
               <Link href="/company-verification" className="mt-4 inline-block text-[13px] font-bold text-[#0E7490] underline underline-offset-4">
                 Review company verification →

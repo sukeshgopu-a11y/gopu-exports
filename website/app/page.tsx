@@ -8,13 +8,13 @@ import { serializeJsonLd } from "@/lib/jsonLd";
 import { publicMetadata, SITE_URL } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
-export const metadata = { ...publicMetadata("Indian Rice & Spice Exporter", "Source Indian rice, whole spices and spice powders for international wholesale. Share your grade, pack size, quantity and destination for an export quote.", "/"), title: { absolute: "Indian Rice & Spice Exporter | GOPU Exports" } };
+export const metadata = { ...publicMetadata("Indian Rice & Spice Exporter", "Import Indian rice, red chilli and turmeric in bulk. Compare Basmati and non-basmati grades, whole spices and powders, then request a quote from Hyderabad.", "/"), title: { absolute: "Indian Rice & Spice Exporter | GOPU Exports" } };
 
 const categories = [
   { title: "Whole spices", copy: "Chilli, turmeric, cumin and other whole spices.", links: [["Explore whole spices", "/export/spice-exporters-from-india"]] },
   { title: "Spice powders & blends", copy: "Ground spices and masalas for food businesses.", links: [["Explore powders & blends", "/export/spice-powder-exporter-india"]] },
   { title: "Rice & grains", copy: "Basmati, non-basmati and regional rice varieties.", links: [["Explore rice & grains", "/export/rice-exporters-from-india"]] },
-  { title: "Millets", copy: "Millet varieties for wholesale and ingredient buyers.", links: [["Explore millets", "/export/millet-suppliers-india"]] },
+  { title: "Chilli & turmeric", copy: "Compare heat, colour, curcumin and grind for your recipe.", links: [["Red chilli powder", "/products/red-chilli-powder"], ["Turmeric powder", "/products/turmeric-powder"]] },
   { title: "Pulses", copy: "Pulses and lentils for bulk buying requirements.", links: [["Explore pulses", "/products?category=Pulses"]] },
   { title: "Fresh produce", copy: "Plan around season, grade and destination.", links: [["Fruits", "/products?category=Fresh%20Fruits"], ["Vegetables", "/export/fresh-vegetables-exporters-india"]] },
   { title: "Oil seeds", copy: "Seeds and kernels for food and ingredient buyers.", links: [["Explore oil seeds", "/products?category=Oil%20Seeds"]] },
@@ -29,7 +29,7 @@ const steps = [
 const primary = "inline-flex items-center justify-center gap-2 rounded-lg bg-[#0E7490] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#0A5A70]";
 
 async function FeaturedProducts() {
-  const priority = ["red-chilli", "turmeric-fingers", "cumin-seeds", "basmati-1121-rice", "turmeric-powder", "red-chilli-powder"];
+  const priority = ["basmati-1121-rice", "red-chilli", "turmeric-fingers", "non-basmati-rice", "red-chilli-powder", "turmeric-powder"];
   const products = await getPublicProductsBySlug(priority).catch(error => {
     console.error("Featured catalogue temporarily unavailable", error);
     return null;
@@ -55,8 +55,8 @@ export default function HomePage() {
       <div className="relative mx-auto grid max-w-[1280px] items-center gap-10 px-6 py-14 sm:px-8 sm:py-20 lg:grid-cols-[1.5fr_0.8fr]">
         <div>
           <p className="text-xs font-bold tracking-[0.2em] text-[#9EE7EF]">INDIA, DELIVERED GLOBALLY.</p>
-          <h1 className="mt-5 max-w-3xl text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl lg:text-[56px]">Indian Rice, Spices &amp; Agricultural Exports</h1>
-          <p className="mt-6 max-w-2xl text-base leading-7 text-slate-200 sm:text-lg">Indian spices, rice and agricultural products for importers, distributors and food businesses. Our Hyderabad export desk reviews product specifications, bulk packing and destination requirements before quoting.</p>
+          <h1 className="mt-5 max-w-3xl text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl lg:text-[56px]">Indian Rice, Red Chilli &amp; Turmeric Exports</h1>
+          <p className="mt-6 max-w-2xl text-base leading-7 text-slate-200 sm:text-lg">Compare 1121 Basmati, IR64 and Sona Masoori rice, whole red chilli, turmeric fingers and ground spices. Send our Hyderabad team your grade, quantity, packing and destination port for a bulk quote.</p>
           <div className="mt-7 flex flex-wrap gap-3"><Link href="/contact" className={primary}>Request an export quote <ArrowRight size={16} /></Link><Link href="/products" className="rounded-lg border border-white/50 px-6 py-3.5 text-sm font-bold hover:bg-white/10">Explore the catalogue</Link></div>
           <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-slate-200"><a href={COMPANY.whatsapp} target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-4">WhatsApp our export team</a><a href={`mailto:${COMPANY.email}?subject=Export%20quotation%20request`} className="font-semibold underline underline-offset-4">Email a buying requirement</a><a href="/gopu-exports-catalogue.pdf" target="_blank" rel="noopener" className="font-semibold underline underline-offset-4">Download catalogue (PDF)</a></p>
           <p className="mt-6 text-sm text-slate-300">Hyderabad export desk <span aria-hidden="true">·</span> Wholesale product enquiries only</p>

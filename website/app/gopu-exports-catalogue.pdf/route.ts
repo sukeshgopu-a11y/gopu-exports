@@ -78,7 +78,7 @@ function drawCover(pdf: PDFDocument, font: PDFFont, bold: PDFFont, productCount:
   page.drawText("INDIA, DELIVERED GLOBALLY.", { x: MARGIN, y: PAGE_HEIGHT - 222, size: 11, font: bold, color: GOLD });
   drawTextBlock({
     page,
-    text: `Indian spices, rice, millets, pulses and agricultural products for importers, distributors, wholesalers and food businesses. ${productCount} products across ${categoryCount} categories, with specifications, packing and export terms confirmed per enquiry.`,
+    text: `Indian rice, red chilli, turmeric, other spices and agricultural products for importers, distributors, wholesalers and food businesses. ${productCount} products across ${categoryCount} categories, with specifications, packing and export terms confirmed per enquiry.`,
     x: MARGIN,
     y: PAGE_HEIGHT - 258,
     maxWidth: PAGE_WIDTH - MARGIN * 2 - 40,
@@ -308,7 +308,7 @@ export async function GET(req: NextRequest) {
   const pdf = await PDFDocument.create();
   pdf.setTitle("GOPU Exports - Export Product Catalogue");
   pdf.setAuthor(COMPANY.legalName);
-  pdf.setSubject("Indian spices, rice, millets, pulses and agricultural products for export");
+  pdf.setSubject("Indian rice, red chilli, turmeric, other spices and agricultural products for export");
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
 
