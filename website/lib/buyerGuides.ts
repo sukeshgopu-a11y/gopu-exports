@@ -1,10 +1,6 @@
 type Guide = { href: string; label: string };
 
 export const IMPORT_GUIDES: Record<string, Guide[]> = {
-  "indian-millets-export-types-uses-global-demand": [
-    { href: "/export/millet-suppliers-india", label: "Compare pearl, finger and foxtail millet for import" },
-    { href: "/resources/bulk-orders", label: "Plan a bulk millet order" },
-  ],
   "export-packaging-standards-spices-rice-fruits-vegetables": [
     { href: "/resources/packaging-standards", label: "Choose export packing and labels" },
     { href: "/resources/private-label-services", label: "Review private label options" },
@@ -33,7 +29,6 @@ export const IMPORT_GUIDES: Record<string, Guide[]> = {
 
 export const PRODUCT_GUIDES: Record<string, Guide> = {
   "Rice & Grains": { href: "/export/rice-exporters-from-india", label: "Compare 1121 Basmati, IR64 and Sona Masoori rice" },
-  Millets: { href: "/export/millet-suppliers-india", label: "Compare millet varieties and grain forms" },
   Spices: { href: "/export/spice-exporters-from-india", label: "Compare whole spices and quality requirements" },
   "Spice Powders & Blends": { href: "/export/spice-powder-exporter-india", label: "Review spice powder and blend specifications" },
   "Fresh Vegetables": { href: "/export/fresh-vegetables-exporters-india", label: "Compare fresh vegetables for export" },

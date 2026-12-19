@@ -19,7 +19,8 @@ const PRODUCT_LINKS = [
   ["Spices", "/export/spice-exporters-from-india"],
   ["Rice", "/export/rice-exporters-from-india"],
   ["Pulses", "/products?category=Pulses"],
-  ["Millets", "/export/millet-suppliers-india"],
+  ["Red chilli", "/products/red-chilli"],
+  ["Turmeric", "/products/turmeric-powder"],
   ["Fresh Produce", "/products?category=Fresh%20Fruits"],
 ];
 

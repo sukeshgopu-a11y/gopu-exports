@@ -4,7 +4,6 @@ export const SITE_URL = "https://gopuexports.com";
 
 // Exact revisions keep future editor-written titles intact.
 const EDITORIAL_TITLES: Record<string, string> = {
-  "Indian Millets for Export | Types, Uses and Buyer Guide": "Indian Millets for Importers – Bajra, Ragi & Foxtail",
   "How to Choose a Reliable Agricultural Exporter from India": "Choosing an Agricultural Exporter in India",
   "Export Packaging Standards for Spices, Rice, Fruits and Vegetables": "Export Packaging for Spices, Rice & Fresh Produce",
   "Fresh Fruits and Vegetables Export from India | Buyer Guide": "Fresh Produce Exports from India: Buyer Guide",

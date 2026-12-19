@@ -18,19 +18,21 @@ const PRODUCT_TEMPLATE_REVISED = "2026-12-19";
 const IMPORT_GUIDES_REVISED = "2026-12-19";
 const BUYER_INTENT_REVISED = "2026-12-03";
 const PRIORITY_PRODUCT_SLUGS = new Set(["basmati-1121-rice", "basmati-rice", "non-basmati-rice", "sona-masoori-rice", "red-chilli", "red-chilli-powder", "turmeric-fingers", "turmeric-powder", "garam-masala"]);
-const PRIORITY_CATEGORY_SLUGS = new Set(["rice-exporters-from-india", "spice-exporters-from-india", "millet-suppliers-india"]);
+const PRIORITY_CATEGORY_SLUGS = new Set(["rice-exporters-from-india", "spice-exporters-from-india", "agricultural-exporter-hyderabad-telangana", "indian-agricultural-products-exporters"]);
 const CATEGORY_TEMPLATE_REVISED = "2026-11-22";
 const COMPANY_VERIFICATION_REVISED = "2026-12-15";
 const REGISTRATION_GUIDES = new Set(["apeda-products-exporters-india", "spice-board-products-exporters-india"]);
 const STATIC_LAST_MODIFIED: Record<string, string> = {
-  "": BUYER_INTENT_REVISED,
+  "": IMPORT_GUIDES_REVISED,
+  "/resources": IMPORT_GUIDES_REVISED,
+  "/gopu-exports-catalogue.pdf": IMPORT_GUIDES_REVISED,
   "/markets": IMPORT_GUIDES_REVISED,
   "/about": "2026-10-09",
-  "/products": "2026-11-22",
-  "/blog": "2026-10-09",
+  "/products": IMPORT_GUIDES_REVISED,
+  "/blog": IMPORT_GUIDES_REVISED,
   "/company-verification": COMPANY_VERIFICATION_REVISED,
   "/certifications": COMPANY_VERIFICATION_REVISED,
-  "/contact": "2026-12-18",
+  "/contact": IMPORT_GUIDES_REVISED,
   "/shipping-policy": BUYER_INTENT_REVISED,
 };
 
@@ -76,9 +78,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const resourceRoutes: MetadataRoute.Sitemap = EXPORT_OPERATION_PAGES.map((page) => ({
     url: `${BASE_URL}/resources/${page.slug}`,
-    lastModified: page.slug === "packaging-standards"
+    lastModified: ["packaging-standards", "buyer-faq", "global-supply-network"].includes(page.slug)
       ? IMPORT_GUIDES_REVISED
-      : ["export-enquiry-support", "bulk-orders", "global-supply-network"].includes(page.slug) ? CONTENT_REVISED : undefined,
+      : ["export-enquiry-support", "bulk-orders"].includes(page.slug) ? CONTENT_REVISED : undefined,
 
     changeFrequency: "monthly",
     priority: 0.65,
@@ -99,9 +101,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ? IMPORT_GUIDES_REVISED
       : page.productCategory
       ? CATEGORY_TEMPLATE_REVISED
-      : page.slug === "agricultural-exporter-hyderabad-telangana"
-        ? "2026-10-07"
-        : ["spice-powder-exporter-india", "spice-exporters-from-india"].includes(page.slug)
+      : ["spice-powder-exporter-india", "spice-exporters-from-india"].includes(page.slug)
           ? CONTENT_REVISED
           : undefined,
 

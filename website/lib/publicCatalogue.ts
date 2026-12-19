@@ -87,13 +87,22 @@ async function getVisibleSlugs(signal: AbortSignal, slugs?: string[]): Promise<S
   return new Set(rows.map(row => row.slug));
 }
 
+// Public scope only. Retain the underlying records and any historical enquiries.
+export function isRetiredProduct(value: string) {
+  return /\b(?:millets?|bajra|ragi|foxtail)\b/i.test(value.replace(/_/g, " "));
+}
+
+export function inPublicRange(product: { slug: string; title: string; category: string }) {
+  return !isRetiredProduct([product.slug, product.title, product.category].join(" "));
+}
+
 async function loadProducts(slugs?: string[]): Promise<PublicProduct[]> {
   // Always recheck both sources; a cache must not resurrect hidden products.
   const [products, visible] = await Promise.all([
     readCatalogueSource("website details", signal => getCatalogueDetails(signal, slugs)),
     readCatalogueSource("CRM visibility", signal => getVisibleSlugs(signal, slugs)),
   ]);
-  return visible ? products.filter(product => visible.has(product.slug)) : products;
+  return products.filter(product => inPublicRange(product) && (!visible || visible.has(product.slug)));
 }
 
 export const getPublicProducts = cache(() => loadProducts());

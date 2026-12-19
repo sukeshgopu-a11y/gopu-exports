@@ -3,7 +3,6 @@ export const PRODUCT_CATEGORY_ORDER = [
   "Spices",
   "Spice Powders & Blends",
   "Rice & Grains",
-  "Millets",
   "Pulses",
   "Oil Seeds",
   "Processed Agricultural Products",

@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata = publicMetadata(
   "Indian Agricultural Export Products",
-  "Explore Indian spices, rice, millets, pulses and produce for international bulk orders. Review specifications and request an export quote from GOPU Exports.",
+  "Explore Indian rice, red chilli, turmeric and other spices for bulk orders. Review specifications and request an export quote from GOPU Exports.",
   "/products",
 );
 
