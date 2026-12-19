@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { IMPORT_GUIDES } from "@/lib/buyerGuides";
 import { catalogueImages } from "@/lib/catalogueImages";
 import { getPublicProducts } from "@/lib/publicCatalogue";
 import { getPublicGalleryImages } from "@/lib/publicGallery";
@@ -11,16 +12,18 @@ import { EXPORT_OPERATION_PAGES } from "@/lib/exportOperationPages";
 const BASE_URL = "https://gopuexports.com";
 // Date of this reviewed content revision; never generated from request time.
 const CONTENT_REVISED = "2026-09-16";
-// Product pages and specification PDFs were revised for MOQ and HS-heading clarity on 22 Nov 2026.
-const PRODUCT_TEMPLATE_REVISED = "2026-11-22";
+// Product pages now link to buying guides and show related public products.
+const PRODUCT_TEMPLATE_REVISED = "2026-12-19";
+const IMPORT_GUIDES_REVISED = "2026-12-19";
 const BUYER_INTENT_REVISED = "2026-12-03";
 const PRIORITY_PRODUCT_SLUGS = new Set(["basmati-1121-rice", "basmati-rice", "non-basmati-rice", "sona-masoori-rice", "red-chilli", "red-chilli-powder", "turmeric-fingers", "turmeric-powder", "garam-masala"]);
-const PRIORITY_CATEGORY_SLUGS = new Set(["rice-exporters-from-india", "spice-exporters-from-india"]);
+const PRIORITY_CATEGORY_SLUGS = new Set(["rice-exporters-from-india", "spice-exporters-from-india", "millet-suppliers-india"]);
 const CATEGORY_TEMPLATE_REVISED = "2026-11-22";
 const COMPANY_VERIFICATION_REVISED = "2026-12-15";
 const REGISTRATION_GUIDES = new Set(["apeda-products-exporters-india", "spice-board-products-exporters-india"]);
 const STATIC_LAST_MODIFIED: Record<string, string> = {
   "": BUYER_INTENT_REVISED,
+  "/markets": IMPORT_GUIDES_REVISED,
   "/about": "2026-10-09",
   "/products": "2026-11-22",
   "/blog": "2026-10-09",
@@ -30,8 +33,7 @@ const STATIC_LAST_MODIFIED: Record<string, string> = {
   "/shipping-policy": BUYER_INTENT_REVISED,
 };
 
-function productLastModified(slug: string, updatedAt?: string) {
-  const revision = PRIORITY_PRODUCT_SLUGS.has(slug) ? BUYER_INTENT_REVISED : PRODUCT_TEMPLATE_REVISED;
+function latestRevision(revision: string, updatedAt?: string) {
   return updatedAt && Date.parse(updatedAt) > Date.parse(revision) ? updatedAt : revision;
 }
 
@@ -84,7 +86,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: REGISTRATION_GUIDES.has(page.slug)
       ? COMPANY_VERIFICATION_REVISED
       : PRIORITY_CATEGORY_SLUGS.has(page.slug)
-      ? BUYER_INTENT_REVISED
+      ? IMPORT_GUIDES_REVISED
       : page.productCategory
       ? CATEGORY_TEMPLATE_REVISED
       : page.slug === "agricultural-exporter-hyderabad-telangana"
@@ -100,15 +102,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const productRoutes: MetadataRoute.Sitemap = products.map(product => ({
     url: BASE_URL + "/products/" + product.slug,
     images: catalogueImages(product.image),
-    lastModified: productLastModified(product.slug, product.updatedAt),
+    lastModified: latestRevision(PRODUCT_TEMPLATE_REVISED, product.updatedAt),
     changeFrequency: "weekly",
-    priority: ["red-chilli", "turmeric-powder", "red-chilli-powder"].includes(product.slug) ? 0.9 : 0.7,
+    priority: PRIORITY_PRODUCT_SLUGS.has(product.slug) ? 0.9 : 0.7,
   }));
 
   const blogRoutes: MetadataRoute.Sitemap = posts
     .map((post) => ({
       url: `${BASE_URL}/blog/${post.slug}`,
-      lastModified: post.updatedAt || post.publishedAt || post.createdAt || undefined,
+      lastModified: Object.hasOwn(IMPORT_GUIDES, post.slug)
+        ? latestRevision(IMPORT_GUIDES_REVISED, post.updatedAt || post.publishedAt || post.createdAt)
+        : post.updatedAt || post.publishedAt || post.createdAt || undefined,
       changeFrequency: "monthly",
       priority: 0.6,
     }));

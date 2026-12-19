@@ -2,10 +2,19 @@ import { publicMetadata } from "@/lib/seo";
 import Link from "next/link";
 
 export const metadata = publicMetadata(
-  "Indian Food Exports for International Buyers",
-  "Discuss Indian spice, rice and agricultural imports with GOPU Exports. Product eligibility, documents and freight are confirmed for your destination.",
+  "Import Indian Rice & Spices by Destination",
+  "Explore Indian rice, spices and produce for 16 destinations including the UAE, USA, UK and Australia. Check packing and documents for a bulk import quote.",
   "/markets",
 );
+
+const MARKET_PRODUCTS = {
+  Rice: "/export/rice-exporters-from-india",
+  Spices: "/export/spice-exporters-from-india",
+  "Fresh Produce": "/blog/fresh-fruits-vegetables-export-india-quality-shipping",
+  Vegetables: "/export/fresh-vegetables-exporters-india",
+  Pulses: "/products?category=Pulses#catalogue",
+  Oilseeds: "/products?category=Oil+Seeds#catalogue",
+} as const;
 
 const markets = [
   {
@@ -54,7 +63,7 @@ const markets = [
       { name: "Kenya", flag: "🇰🇪", products: ["Spices", "Pulses"] },
     ],
   },
-];
+] as const;
 
 const requirements = [
   {
@@ -95,14 +104,14 @@ export default function MarketsPage() {
               International Buyer Information
             </p>
           </div>
-          <h1 className="text-[48px] lg:text-[62px] font-black leading-[1.05] text-white">
-            Markets We Support
+          <h1 className="text-[36px] sm:text-[48px] lg:text-[62px] font-black leading-[1.05] text-white">
+            Indian Food Exports by Destination
             <span className="text-[#0E7490]">.</span>
           </h1>
           <p className="mt-5 text-[15px] leading-7 text-slate-300 max-w-[580px]">
-            GOPU Exports supports importers, distributors, and wholesale buyers
-            reviewing Indian agricultural commodities with practical product,
-            documentation, and logistics planning. These are enquiry destinations; each product and route is confirmed before an order is accepted.
+            Select a product under your destination to review grades and packing.
+            For a freight quote, include your port, quantity and delivery window.
+            We confirm product eligibility and shipping routes for each enquiry.
           </p>
           <div className="mt-8 flex flex-wrap gap-4">
             <Link
@@ -149,8 +158,13 @@ export default function MarketsPage() {
               Buyer Enquiry Planning
             </p>
             <h2 className="mt-3 text-[32px] font-black tracking-[-0.04em] text-[#0F172A]">
-              Discuss your destination with us
+              Products by import market
             </h2>
+            <nav aria-label="Import planning" className="mt-4 flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold text-[#095B71]">
+              <Link className="underline underline-offset-4" href="/resources/bulk-orders">Plan a bulk order</Link>
+              <Link className="underline underline-offset-4" href="/resources/documentation-support">Check export documents</Link>
+              <Link className="underline underline-offset-4" href="/resources/logistics-shipping">Review freight options</Link>
+            </nav>
           </div>
 
           <div className="space-y-8">
@@ -176,12 +190,15 @@ export default function MarketsPage() {
                       </div>
                       <div className="flex flex-wrap gap-1.5">
                         {country.products.map((p) => (
-                          <span
+                          <Link
                             key={p}
-                            className="text-[11px] font-semibold bg-white border border-[#D9E2EC] rounded-full px-2.5 py-1 text-[#475569]"
+                            href={MARKET_PRODUCTS[p]}
+                            prefetch={false}
+                            aria-label={`${p} for ${country.name} import enquiries`}
+                            className="rounded-full border border-[#D9E2EC] bg-white px-3 py-1.5 text-xs font-semibold text-[#095B71] underline underline-offset-2 hover:border-[#0E7490] focus-visible:outline-2"
                           >
                             {p}
-                          </span>
+                          </Link>
                         ))}
                       </div>
                     </div>
