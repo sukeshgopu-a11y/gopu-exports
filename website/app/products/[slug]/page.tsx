@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ArrowRight, CheckCircle2, ClipboardCheck, FileText, PackageCheck, Ship } from "lucide-react";
 import { getPublicProducts } from "@/lib/publicCatalogue";
-import { PRODUCT_GUIDES, relatedProducts } from "@/lib/buyerGuides";
+import { productGuide, relatedProducts } from "@/lib/buyerGuides";
 import { formatCommercialMoq } from "@/lib/moq";
 import { serializeJsonLd } from "@/lib/jsonLd";
 import { buildPublicSpecificationGroups, hsDisplayLabel } from "@/lib/publicSpecifications";
@@ -145,7 +145,7 @@ export default async function ProductDetailsPage({ params }: Props) {
   const isFreshPotato = product.slug === "fresh-potato";
 
   const related = relatedProducts(product, await getPublicProducts());
-  const guide = PRODUCT_GUIDES[product.category] ?? { href: "/resources/bulk-orders", label: "Plan packing and quantities for a bulk order" };
+  const guide = productGuide(product) ?? { href: "/resources/bulk-orders", label: "Plan packing and quantities for a bulk order" };
   const specs = product.specs ?? [];
   const benefits = product.benefits ?? [];
   const applications = product.applications ?? [];

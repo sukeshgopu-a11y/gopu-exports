@@ -527,7 +527,7 @@ console.log("Enquiry product list checks passed");
 console.log("Catalogue image and company identity checks passed");
 
 {
-  const { relatedProducts, IMPORT_GUIDES, PRODUCT_GUIDES } = load("lib/buyerGuides.ts");
+  const { relatedProducts, IMPORT_GUIDES, PRODUCT_GUIDES, productGuide } = load("lib/buyerGuides.ts");
   const publicRice = ["a", "b", "c", "d", "e"].map(slug => ({ slug, category: "Rice & Grains" }));
   const catalogue = [...publicRice, { slug: "spice", category: "Spices" }];
   const slugs = item => Array.from(relatedProducts(item, catalogue), p => p.slug);
@@ -535,6 +535,12 @@ console.log("Catalogue image and company identity checks passed");
   assert.deepEqual(slugs({ ...publicRice[0], related: ["hidden", "a", "c"] }), ["c"]);
   assert.deepEqual(slugs({ ...publicRice[0], related: ["hidden"] }), []);
   assert.deepEqual(slugs(catalogue.at(-1)), []);
+  for (const slug of ["turmeric-powder", "ginger-powder"]) {
+    assert.equal(productGuide({ slug, category: "Spices" }).href, "/export/spice-powder-exporter-india");
+  }
+  for (const slug of ["turmeric-fingers", "red-chilli", "cumin-seeds"]) {
+    assert.equal(productGuide({ slug, category: "Spices" }).href, "/export/spice-exporters-from-india");
+  }
   assert.equal(PRODUCT_GUIDES.Millets, undefined);
   assert.equal(IMPORT_GUIDES["indian-millets-export-types-uses-global-demand"], undefined);
   assert.equal(PRODUCT_GUIDES.Spices.href, "/export/spice-exporters-from-india");
