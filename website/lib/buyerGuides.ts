@@ -35,6 +35,14 @@ export const PRODUCT_GUIDES: Record<string, Guide> = {
   "Fresh Fruits": { href: "/blog/fresh-fruits-vegetables-export-india-quality-shipping", label: "Review fresh produce packing and shipping" },
 };
 
+export function productGuide({ slug, category }: { slug: string; category: string }): Guide | undefined {
+  // These ground spices share the broad Spices category with whole products.
+  if (slug === "turmeric-powder" || slug === "ginger-powder") {
+    return PRODUCT_GUIDES["Spice Powders & Blends"];
+  }
+  return PRODUCT_GUIDES[category];
+}
+
 // Only the public catalogue may supply suggestions. Explicit selections take precedence.
 export function relatedProducts<T extends { slug: string; category: string }>(
   product: { slug: string; category: string; related?: string[] }, catalogue: T[],
