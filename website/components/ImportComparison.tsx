@@ -24,6 +24,8 @@ export default function ImportComparison({ slug, lang, catalogue }: Props & {
 }) {
   const guide = IMPORT_COMPARISONS[lang][slug];
   const ui = LABELS[lang];
+  // Translated pages use this comparison directly beneath their page H1.
+  const RowHeading = lang === "en" ? "h3" : "h2";
   const visible = new Map(catalogue.map(item => [item.slug, item.title]));
   return (
     <section id="compare" className="mb-10">
@@ -40,7 +42,7 @@ export default function ImportComparison({ slug, lang, catalogue }: Props & {
           return (
             <div key={row.slug} className="grid gap-4 border-b border-[#D9E2EC] p-5 text-[15px] leading-7 last:border-0 md:grid-cols-[1fr_1.35fr_1.65fr] md:gap-6 md:p-6">
               <div>
-                <h3 className="text-lg font-bold">{row.name}</h3>
+                <RowHeading className="text-lg font-bold">{row.name}</RowHeading>
                 {product && <Link href={`/contact?product=${encodeURIComponent(product)}`} prefetch={false}
                   className={linkStyle + " mt-2 inline-block text-sm"}>{ui.quote}<span className="sr-only"> {row.name}</span></Link>}
               </div>
