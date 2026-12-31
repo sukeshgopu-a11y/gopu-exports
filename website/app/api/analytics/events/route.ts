@@ -65,10 +65,20 @@ function crmAllowsRequest(req: Request) {
   return bucket.count <= CRM_MAX_PER_WINDOW;
 }
 
-function referrerOrigin(value: unknown) {
+// A local development page can open the live site. In that case the
+// request Origin is public but the referring document is local.
+// null skips the event in CRM. An empty string still counts as direct traffic.
+function crmReferrerOrigin(value: unknown): string | null {
   if (typeof value !== "string") return "";
   try {
     const ref = new URL(value);
+    // URL normalizes host case, shorthand IPv4 and IPv6 before matching.
+    const host = ref.hostname.replace(/\.$/, "");
+    if (host === "localhost" || host.endsWith(".localhost") ||
+        host === "0.0.0.0" || /^127(?:\.\d+){3}$/.test(host) ||
+        host === "[::]" || host === "[::1]" || /^\[::ffff:7f[\da-f]{2}:[\da-f]{1,4}\]$/.test(host)) {
+      return null;
+    }
     return ["https:", "http:"].includes(ref.protocol) && !ref.username && !ref.password
       ? ref.origin.slice(0, 400)
       : "";
@@ -84,7 +94,8 @@ async function recordCrmAnalytics(req: Request, body: Record<string, unknown>, c
   const route = typeof body.path === "string" ? body.path : "";
   if (!CRM_EVENTS.has(eventType) || !UUID.test(sessionId) || route.length > 400 ||
       !PUBLIC_ROUTE.test(route) || /^\/(?:admin|dashboard|api)(?:\/|$)/i.test(route)) return false;
-  if (!crmAllowsRequest(req)) return false;
+  const referrer = crmReferrerOrigin(body.referrer);
+  if (referrer === null || !crmAllowsRequest(req)) return false;
 
   const configuredUrl = process.env.CRM_ENQUIRY_URL?.trim();
   const secret = (process.env.WEBSITE_ANALYTICS_SECRET ?? process.env.WEBSITE_ENQUIRY_SECRET)?.trim();
@@ -117,7 +128,7 @@ async function recordCrmAnalytics(req: Request, body: Record<string, unknown>, c
       body: JSON.stringify({
         eventId: randomUUID(), sessionId, eventType, route,
         occurredAt: new Date().toISOString(),
-        referrer: referrerOrigin(body.referrer),
+        referrer,
         country: /^[A-Z]{2}$/i.test(country) ? country.toUpperCase() : "",
         device: ["mobile", "desktop", "tablet"].includes(String(body.device)) ? body.device : "",
         browser: ["Chrome", "Edge", "Safari", "Firefox", "Other"].includes(String(body.browser)) ? body.browser : "",
