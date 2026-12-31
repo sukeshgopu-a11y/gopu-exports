@@ -329,7 +329,35 @@ for (const localOk of [true, false]) {
     assert.ok(!JSON.stringify(forwarded.body).includes('example.com'));
   }
 }
-for (const options of [{ env: 'preview' }, { url: 'https://attacker.example/api/website/enquiry' },
+// Production page opened from local development. Skip only the CRM copy.
+for (const referrer of [
+  'http://localhost', 'http://LOCALHOST:3000/path?test=1', 'https://app.localhost.:8443/',
+  'http://127.0.0.1:8080', 'http://127.1', 'http://127.0.0.2', 'http://0.0.0.0:3000',
+  'http://[::1]:3000', 'http://[::ffff:127.0.0.1]', 'http://[::]',
+]) {
+  const { POST, calls, request } = mockAnalytics();
+  for (const event_type of ['page_view', 'product_view', 'cta_click', 'whatsapp_click', 'inquiry_submit']) {
+    await POST(request({ ...fixtureAnalytics, event_type, referrer }, 'https://www.gopuexports.com'));
+  }
+  assert.equal(calls.crm.length, 0, referrer);
+  assert.equal(calls.local, 5, 'Independent website analytics is unchanged');
+  await POST(request({ ...fixtureAnalytics, referrer: '' }));
+  assert.equal(calls.crm.length, 1, 'Later direct visits from the same browser count');
+}
+for (const referrer of [
+  '', undefined, 'https://localhost.example.org', 'https://127.example.org',
+  'https://notlocalhost.com', 'https://example.org/localhost?q=127.0.0.1',
+]) {
+  const { POST, calls, request } = mockAnalytics();
+  await POST(request({ ...fixtureAnalytics, event_type: 'page_view', referrer }));
+  assert.equal(calls.crm.length, 1, 'Direct and public referrals reach CRM');
+}
+for (const origin of ['http://localhost:3000', 'http://127.0.0.1', 'http://[::1]:3000']) {
+  const { POST, calls, request } = mockAnalytics();
+  await POST(request({ ...fixtureAnalytics, referrer: '' }, origin));
+  assert.equal(calls.crm.length, 0, origin);
+}
+for (const options of [{ env: 'development' }, { env: 'preview' }, { url: 'https://attacker.example/api/website/enquiry' },
   { url: 'https://fixture.vercel.app/api/website/enquiry?redirect=1' }]) {
   const { POST, calls, request } = mockAnalytics(options);
   assert.equal((await POST(request(fixtureAnalytics))).status, 201);
