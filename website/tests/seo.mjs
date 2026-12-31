@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import ts from 'typescript';
+import { NextRequest, NextResponse } from 'next/server.js';
 function load(file) {
   const exports = {};
   const code = ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
@@ -261,6 +262,7 @@ console.log('APEDA, FSSAI and Spices Board registration checks passed');
 
 // Verify the actual analytics handler using isolated mock sinks. No test event
 // reaches production, and no live credentials are required.
+const crmAnalyticsPreference = load('lib/crmAnalyticsPreference.ts');
 const analyticsRoute = ts.transpileModule(fs.readFileSync('app/api/analytics/events/route.ts', 'utf8'), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
 }).outputText;
@@ -277,6 +279,7 @@ function mockAnalytics({ localOk = true, crmOk = true, env = 'production', url =
   const exports = {}, calls = { local: 0, crm: [] };
   const modules = {
     '@/lib/adminAuth': {},
+    '@/lib/crmAnalyticsPreference': crmAnalyticsPreference,
     '@/src/lib/supabase/public': { createPublicClient: () => ({ from: (table) => {
       assert.equal(table, 'visitor_events');
       return { insert: async () => { calls.local++; return { error: localOk ? null : { message: 'mock' } }; } };
@@ -299,8 +302,8 @@ function mockAnalytics({ localOk = true, crmOk = true, env = 'production', url =
       return { ok: crmOk, status: crmOk ? 201 : 503, json: async () => ({ recorded: crmOk }) };
     },
   });
-  const request = (body, origin = 'https://gopuexports.com') => new Request('https://gopuexports.com/api/analytics/events', {
-    method: 'POST', headers: { origin, 'sec-fetch-site': 'same-origin', 'content-type': 'application/json',
+  const request = (body, origin = 'https://gopuexports.com', cookie = '') => new NextRequest('https://gopuexports.com/api/analytics/events', {
+    method: 'POST', headers: { cookie, origin, 'sec-fetch-site': 'same-origin', 'content-type': 'application/json',
       'x-vercel-ip-country': 'AE', 'x-forwarded-for': '192.0.2.10' }, body: JSON.stringify(body),
   });
   return { POST: exports.POST, calls, request };
@@ -388,6 +391,81 @@ for (const event of [{ ...fixtureAnalytics, path: '/admin/analytics' }, { ...fix
   assert.equal(calls.local, 92, 'CRM throttling does not change legacy local collection');
 }
 console.log('Analytics relay: CRM contract, fallback, privacy, preview isolation, destination guard and throttling passed');
+
+// Exercise the www CRM rewrite, the apex receiver and browser preferences
+// together using Next's real cookie parser. No account or external call is used.
+{
+  function loadAnalyticsHandler(file, env = 'production') {
+    const source = ts.transpileModule(fs.readFileSync(file, 'utf8'), {
+      compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+    }).outputText;
+    const exports = {};
+    const modules = {
+      'next/server': { NextResponse }, '@supabase/ssr': {},
+      '@vercel/oidc': { getVercelOidcToken: async () => 'mock-identity' },
+      '@/lib/crmAnalyticsPreference': crmAnalyticsPreference,
+    };
+    vm.runInNewContext(source, {
+      exports, URL, Headers, require: (name) => modules[name],
+      process: { env: { VERCEL_ENV: env, GOPU_CRM_ORIGIN: 'https://fixture.vercel.app' } },
+    });
+    return exports;
+  }
+  const marker = '__Secure-gopu-crm-analytics-off';
+  const workspace = (cookie, path = '/admin', host = 'www.gopuexports.com') =>
+    new NextRequest('https://' + host + path, { headers: { cookie } });
+  const { proxy } = loadAnalyticsHandler('proxy.ts');
+  const { POST, calls, request } = mockAnalytics();
+  for (const cookie of ['gopu-crm-auth=fixture', 'a=b; gopu-crm-auth.0=fixture; gopu-crm-auth.1=chunk']) {
+    const rewritten = await proxy(workspace(cookie, '/admin/work'));
+    assert.equal(rewritten.headers.get('x-middleware-rewrite'), 'https://fixture.vercel.app/admin/work');
+    const opt = rewritten.cookies.get(marker);
+    assert.equal(opt.value, '1');
+    assert.equal(opt.domain, 'gopuexports.com');
+    assert.equal(opt.path, '/api/analytics');
+    assert.equal(opt.sameSite, 'lax');
+    assert.ok(opt.secure && opt.httpOnly);
+    assert.equal(opt.maxAge, 180 * 86400);
+    assert.ok(!rewritten.headers.get('set-cookie').includes('fixture'));
+    await POST(request(fixtureAnalytics, undefined, cookie));
+    for (const event_type of ['page_view', 'inquiry_submit', 'quote_submit', 'whatsapp_click']) {
+      await POST(request({ ...fixtureAnalytics, event_type }, undefined, marker + '=1'));
+    }
+  }
+  assert.equal(calls.crm.length, 0, 'Staff and opted-out browsers skip all CRM events');
+  assert.equal(calls.local, 10, 'The separate website dataset is unchanged');
+  for (const cookie of ['', 'gopu-customer-auth=fixture', 'gopu-crm-auth-code-verifier=fixture',
+    'gopu-crm-auth=', 'other-gopu-crm-auth=fixture', marker + '=10', 'other=' + marker + '=1']) {
+    assert.equal((await proxy(workspace(cookie))).cookies.has(marker), false);
+    const before = calls.crm.length;
+    await POST(request(fixtureAnalytics, undefined, cookie));
+    assert.equal(calls.crm.length, before + 1, 'Public traffic still reaches CRM');
+  }
+  const staff = 'gopu-crm-auth.0=fixture';
+  assert.ok((await proxy(workspace(staff, '/admin', 'gopuexports.com'))).cookies.has(marker));
+  assert.ok(!(await proxy(workspace(staff, '/crm-static/example.js'))).cookies.has(marker));
+  assert.ok(!(await proxy(workspace(staff, '/admin', 'preview.vercel.app'))).cookies.has(marker));
+  assert.ok(!(await loadAnalyticsHandler('proxy.ts', 'preview').proxy(workspace(staff))).cookies.has(marker));
+  const prefs = loadAnalyticsHandler('app/api/analytics/preferences/route.ts');
+  const site = 'https://gopuexports.com';
+  const url = site + '/api/analytics/preferences';
+  const form = (choice, origin = site) => new NextRequest(url + '?preference=' + choice,
+    { method: 'POST', headers: { origin } });
+  const initial = prefs.GET(new NextRequest(url + '?preference=exclude'));
+  assert.match(initial.headers.get('cache-control'), /no-store/);
+  assert.ok(!initial.headers.has('set-cookie'));
+  assert.match(await initial.text(), /Exclude this browser/);
+  assert.equal(prefs.POST(form('exclude', 'https://example.com')).status, 403);
+  assert.equal(prefs.POST(form('invalid')).status, 400);
+  const excluded = prefs.POST(form('exclude'));
+  assert.equal(excluded.status, 303);
+  assert.equal(excluded.headers.get('location'), url);
+  assert.equal(excluded.cookies.get(marker).value, '1');
+  const status = prefs.GET(new NextRequest(url, { headers: { cookie: marker + '=1' } }));
+  assert.match(await status.text(), /This browser is excluded/);
+  assert.equal(prefs.POST(form('include')).cookies.get(marker).maxAge, 0);
+}
+console.log('Staff browser exclusion, opt-out controls and customer traffic checks passed');
 
 const trackerSrc = fs.readFileSync('components/AnalyticsTracker.tsx', 'utf8');
 assert.ok(trackerSrc.includes('trackEvent("cta_click", { action: "brochure_download" })'));

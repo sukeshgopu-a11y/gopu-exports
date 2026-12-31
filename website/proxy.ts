@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { hasCrmCookie, setAnalyticsPreference } from "@/lib/crmAnalyticsPreference";
 import { getVercelOidcToken } from "@vercel/oidc";
 
 export async function proxy(request: NextRequest) {
@@ -21,7 +22,15 @@ export async function proxy(request: NextRequest) {
     }
     destination.pathname = pathname;
     destination.search = request.nextUrl.search;
-    return NextResponse.rewrite(destination, { request: { headers: upstreamHeaders } });
+    const response = NextResponse.rewrite(destination, { request: { headers: upstreamHeaders } });
+    // Refresh the analytics opt-out on staff workspace visits, never on public
+    // routes, static assets or unauthenticated visits to the login page.
+    if (process.env.VERCEL_ENV === "production" && request.method === "GET" &&
+        /^(?:www\.)?gopuexports\.com$/i.test(request.nextUrl.hostname) &&
+        /^\/admin(?:\/|$)/.test(pathname) && hasCrmCookie(request)) {
+      setAnalyticsPreference(response, true);
+    }
+    return response;
   }
   if (crmRoute && pathname !== '/admin/login') return NextResponse.next();
   let response = NextResponse.next({ request });

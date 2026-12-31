@@ -1,3 +1,4 @@
+import { hasCrmCookie, optedOut } from "@/lib/crmAnalyticsPreference";
 import { requireAdminClient, unauthorized } from "@/lib/adminAuth";
 import { createPublicClient } from "@/src/lib/supabase/public";
 import { NextRequest, NextResponse } from "next/server";
@@ -87,8 +88,8 @@ function crmReferrerOrigin(value: unknown): string | null {
   }
 }
 
-async function recordCrmAnalytics(req: Request, body: Record<string, unknown>, country: string) {
-  if (process.env.VERCEL_ENV !== "production") return false;
+async function recordCrmAnalytics(req: NextRequest, body: Record<string, unknown>, country: string) {
+  if (process.env.VERCEL_ENV !== "production" || optedOut(req) || hasCrmCookie(req)) return false;
   const eventType = String(body.event_type);
   const sessionId = typeof body.session_id === "string" ? body.session_id : "";
   const route = typeof body.path === "string" ? body.path : "";
